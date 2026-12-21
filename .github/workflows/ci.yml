@@ -60,7 +60,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet run --project tests/PackageConsumer/PackageConsumer.csproj -c Release -f net8.0 --no-restore
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Test locally packed packages on .NET Framework 4.8
+      - name: Test locally packed packages targeting .NET Framework 4.8
         if: runner.os == 'Windows'
         run: dotnet run --project tests/PackageConsumer/PackageConsumer.csproj -c Release -f net48 --no-restore
       - uses: actions/upload-artifact@v7

@@ -7,7 +7,7 @@ Thanks for helping improve Softly.
 2. `dotnet build Softly.slnx -c Release` — must finish with **zero warnings** (warnings are errors).
 3. `dotnet test Softly.slnx -c Release` — must pass and keep **line coverage above the 91% gate**.
 
-CI also packs the five packages into a local feed and runs `tests/PackageConsumer` against the installed packages on .NET 8 and, on Windows, .NET Framework 4.8. The smoke consumer checks assertion aggregation and the adapter cleanup paths; it is not a substitute for running tests inside every supported test runner.
+CI also packs the five packages into a local feed and runs `tests/PackageConsumer` against the installed packages on .NET 8 and, on Windows, a .NET Framework 4.8-targeted executable on the runner's installed runtime. The smoke consumer checks assertion aggregation and the adapter cleanup paths; it is not a substitute for running tests inside every supported test runner.
 
 ## Pull requests
 - Branch from `main` and keep each PR focused.

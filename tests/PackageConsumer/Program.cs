@@ -3,6 +3,7 @@ using Softly.Exceptions;
 using Softly.Logging;
 using Softly.MSTest;
 using Softly.NUnit;
+using System.Runtime.InteropServices;
 
 var adapters = new[]
 {
@@ -81,7 +82,7 @@ var xunit3 = new Xunit3Fixture(new OutputHelper());
 Assertions.Verify("one").Equals("two", "xUnit v3 failure");
 ExpectSoftlyFailure(xunit3.Dispose, "xUnit v3 failure");
 
-Console.WriteLine("Installed Softly packages loaded and aggregated failures.");
+Console.WriteLine($"Installed Softly packages loaded and aggregated failures on {RuntimeInformation.FrameworkDescription}.");
 
 static void ExpectSoftlyFailure(Action dispose, string expectedMessage)
 {
