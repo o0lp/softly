@@ -14,6 +14,8 @@
     <ProjectReference Include="..\Softly\Softly.csproj" />
     <PackageReference Include="NUnit" Condition="'$(TargetFramework)' != 'netstandard2.0' and '$(TargetFramework)' != 'netstandard2.1' and '$(SoftlyForceNetStandard)' != 'true'" />
     <PackageReference Include="NUnit" VersionOverride="3.14.0" Condition="'$(TargetFramework)' == 'netstandard2.0' or '$(TargetFramework)' == 'netstandard2.1' or '$(SoftlyForceNetStandard)' == 'true'" />
+    <!-- NUnit 3 references Registry; ApiCompat needs its reference assembly for these assets. -->
+    <PackageReference Include="Microsoft.Win32.Registry" VersionOverride="4.7.0" PrivateAssets="all" IncludeAssets="compile" Condition="'$(TargetFramework)' == 'netstandard2.0' or '$(TargetFramework)' == 'netstandard2.1'" />
   </ItemGroup>
 
 </Project>

@@ -39,7 +39,7 @@ Install `Softly` plus the adapter for your test framework:
 dotnet add package Softly.MSTest   # or Softly.NUnit / Softly.XUnit / Softly.XUnit.V3
 ```
 
-Packages target .NET Standard 2.0, .NET Standard 2.1, and .NET 8, 9, 10 and 11. The .NET Standard 2.0 assets are intended for compatible hosts including .NET Framework 4.6.1 and later and Unity 2021.2+ (Test Framework with NUnit 3.x). CI exercises those assets on .NET 8, not on .NET Framework or in Unity; operation on those hosts has not been verified. `Softly` has no third-party dependencies on .NET 8+ (JSON uses `System.Text.Json`; the .NET Standard builds add the `System.Text.Json` package).
+Packages target .NET Standard 2.0, .NET Standard 2.1, and .NET 8, 9, 10 and 11. The .NET Standard 2.0 assets are intended for compatible hosts including .NET Framework 4.6.1 and later and Unity 2021.2+ (Test Framework with NUnit 3.x). CI runs an installed-package smoke test on .NET Framework 4.8 and exercises the .NET Standard assets on .NET 8; it does not test a .NET Framework 4.6.1 runtime or Unity. A consumer targeting .NET Framework 4.6.1 receives unsupported-framework warnings from the System.Text.Json 8 dependencies, so support on that runtime remains unverified. `Softly` has no third-party dependencies on .NET 8+ (JSON uses `System.Text.Json`; the .NET Standard builds add the `System.Text.Json` package).
 
 On .NET 7+ the numeric assertions (`IsGreaterThan`, `IsInRange`, `IsCloseTo` and so on) accept any `INumber<T>`, including `BigInteger` and `Half`. On .NET Standard they accept the built-in numeric types (`int`, `long`, `double`, `decimal` and so on) but not `BigInteger`.
 

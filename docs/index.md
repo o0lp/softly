@@ -12,7 +12,7 @@ This guide expands on the [README quick start](../README.md) with practical guid
 
 ## Supported platforms
 
-The packages target .NET Standard 2.0, .NET Standard 2.1, and .NET 8, 9, 10, and 11. The .NET Standard assets are intended for compatible .NET Framework, Mono, and Unity hosts, but have not been verified on those runtimes. CI exercises the .NET Standard 2.0 assets on .NET 8. The core `Softly` package does not depend on a test framework; install one adapter package alongside it when using an adapter. See [Framework adapters](framework-adapters.md) for the package matrix.
+The packages target .NET Standard 2.0, .NET Standard 2.1, and .NET 8, 9, 10, and 11. CI exercises the .NET Standard 2.0 assets on .NET 8 and runs an installed-package smoke test on .NET Framework 4.8. A .NET Framework 4.6.1 consumer receives unsupported-framework warnings from System.Text.Json 8 dependencies; a 4.6.1 runtime, Mono, and Unity have not been verified. The core `Softly` package does not depend on a test framework; install one adapter package alongside it when using an adapter. See [Framework adapters](framework-adapters.md) for the package matrix.
 
 Public members have XML documentation enabled in the package projects. IDEs show these comments through IntelliSense; the [API reference map](api-reference.md) groups the public surface by task and links to the declarations in the repository.
 
