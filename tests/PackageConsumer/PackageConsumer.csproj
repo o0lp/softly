@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net8.0;net461;net48</TargetFrameworks>
+    <IsPackable>false</IsPackable>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
+    <SoftlyPackageVersion Condition="'$(SoftlyPackageVersion)' == ''">1.0.0-readiness.1</SoftlyPackageVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Softly" Version="$(SoftlyPackageVersion)" />
+    <PackageReference Include="Softly.MSTest" Version="$(SoftlyPackageVersion)" />
+    <PackageReference Include="Softly.NUnit" Version="$(SoftlyPackageVersion)" />
+    <PackageReference Include="Softly.XUnit" Version="$(SoftlyPackageVersion)" />
+    <PackageReference Include="Softly.XUnit.V3" Version="$(SoftlyPackageVersion)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'">
+    <Reference Include="System.Net.Http" />
+  </ItemGroup>
+
+</Project>

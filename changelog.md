@@ -4,6 +4,8 @@ All notable changes to Softly are documented here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-18
+
 ### Added
 
 - Add .NET Standard 2.0 assets so Softly packages can be consumed by .NET Framework 4.6.1 and later.
@@ -74,5 +76,6 @@ First public release.
 - Log file names replace Windows-reserved characters on every OS, so names are identical across platforms.
 - JSON serializer options are cached and reused, which speeds up object and equivalence assertions.
 
-[Unreleased]: https://github.com/o0lp/Softly/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/o0lp/Softly/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/o0lp/Softly/compare/v0.3.2...v0.4.0
 [0.1.0]: https://github.com/o0lp/Softly/releases/tag/v0.1.0

@@ -8,8 +8,6 @@
     <PackageTags>testing;assertions;soft-assertions;softly;xunit</PackageTags>
     <WarningsAsErrors>$(WarningsAsErrors);1591</WarningsAsErrors>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <!-- New package: nothing published to compare against yet. Remove after the first release. -->
-    <PackageValidationBaselineVersion />
   </PropertyGroup>
 
   <ItemGroup>

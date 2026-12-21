@@ -49,6 +49,20 @@ jobs:
         run: dotnet test src/Softly.Tests -c Release -f net8.0 -p:SoftlyForceNetStandard=true -p:CollectCoverage=false
       - name: Test Softly.NUnit (netstandard2.0 build) against NUnit 3.x
         run: dotnet test src/Softly.NUnit.Tests -c Release -f net8.0 -p:SoftlyForceNetStandard=true
+      - name: Test locally packed packages on .NET
+        shell: pwsh
+        run: |
+          $feed = Join-Path $env:RUNNER_TEMP "softly-consumer-feed"
+          $cache = Join-Path $env:RUNNER_TEMP "softly-consumer-cache"
+          dotnet pack Softly.slnx -c Release -p:Version=1.0.0-readiness.1 -o $feed
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet restore tests/PackageConsumer/PackageConsumer.csproj "-p:RestoreAdditionalProjectSources=$feed" --packages $cache
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet run --project tests/PackageConsumer/PackageConsumer.csproj -c Release -f net8.0 --no-restore
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Test locally packed packages targeting .NET Framework 4.8
+        if: runner.os == 'Windows'
+        run: dotnet run --project tests/PackageConsumer/PackageConsumer.csproj -c Release -f net48 --no-restore
       - uses: actions/upload-artifact@v7
         if: always()
         with:

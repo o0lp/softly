@@ -47,6 +47,8 @@ MSTest and NUnit adapters attach enabled report files to the test result. xUnit 
 
 `OnFailure` receives an `AssertionFailure` after the failure is recorded. Use `failure.Log.AddResultFilePath(path)` to register evidence with the log. A custom test integration can retrieve registered paths with `GetResultFilePaths()` and attach them through its framework API; built-in adapters attach the Softly report file, but do not automatically attach arbitrary paths registered by the callback. If the callback throws, Softly records a warning rather than replacing the assertion result.
 
+Evidence files can contain secrets. Softly's log redaction does not inspect or redact their contents; sanitize them before attaching or sharing them.
+
 ## Sensitive data
 
 Built-in redaction masks common credential names in URL-like query parameters and quoted JSON string properties, including `password`, `passwd`, `pwd`, `pw`, `client_secret`, `secret`, `token`, `access_token`, `refresh_token`, `api_key`, and `apikey`. It is a safety net, not a general-purpose data-loss-prevention system: custom formats, encoded keys, and organization-specific identifiers may need a custom `Redact` callback.
