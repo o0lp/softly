@@ -39,7 +39,7 @@ Install `Softly` plus the adapter for your test framework:
 dotnet add package Softly.MSTest   # or Softly.NUnit / Softly.XUnit / Softly.XUnit.V3
 ```
 
-Packages target .NET Standard 2.0, .NET Standard 2.1, and .NET 8, 9, 10 and 11. The .NET Standard 2.0 assets support .NET Framework 4.6.1 and later, as well as Unity 2021.2+ (Test Framework with NUnit 3.x) and other compatible Mono hosts. `Softly` has no third-party dependencies on .NET 8+ (JSON uses `System.Text.Json`; the .NET Standard builds add the `System.Text.Json` package).
+Packages target .NET Standard 2.0, .NET Standard 2.1, and .NET 8, 9, 10 and 11. The .NET Standard 2.0 assets are intended for compatible hosts including .NET Framework 4.6.1 and later and Unity 2021.2+ (Test Framework with NUnit 3.x). CI exercises those assets on .NET 8, not on .NET Framework or in Unity; operation on those hosts has not been verified. `Softly` has no third-party dependencies on .NET 8+ (JSON uses `System.Text.Json`; the .NET Standard builds add the `System.Text.Json` package).
 
 On .NET 7+ the numeric assertions (`IsGreaterThan`, `IsInRange`, `IsCloseTo` and so on) accept any `INumber<T>`, including `BigInteger` and `Half`. On .NET Standard they accept the built-in numeric types (`int`, `long`, `double`, `decimal` and so on) but not `BigInteger`.
 
@@ -112,7 +112,7 @@ public sealed class ExampleTests : SoftlyNUnitTest   // [SetUp]/[TearDown] fail 
 
 ### Unity (NUnit 3)
 
-Unity's Test Framework ships NUnit 3 on Mono. Install `Softly` and `Softly.NUnit` (for example with NuGetForUnity, which also restores `System.Text.Json` and its dependencies), then use the same `[SoftlyTest]` workflow as for NUnit. CI runs the full NUnit suite against the .NET Standard 2.0 build with NUnit 3.14. It has not been run inside the Unity editor itself.
+Unity's Test Framework ships NUnit 3 on Mono. Install `Softly` and `Softly.NUnit` (for example with NuGetForUnity, which also restores `System.Text.Json` and its dependencies), then use the same `SoftlyNUnitTest` workflow as for NUnit. CI runs the NUnit suite against the .NET Standard 2.0 build with NUnit 3.14 on .NET 8. It has not been run inside the Unity editor itself.
 
 ### xUnit (v2)
 
