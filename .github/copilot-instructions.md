@@ -28,3 +28,11 @@
 ## Packaging and docs
 - Keep NuGet metadata, `README.md` (usage workflow) and `changelog.md` accurate when changing public APIs or package boundaries.
 - Any change to shipped `src/Softly*` package code (including bug fixes) needs a `changelog.md` entry and a `<Version>` bump in `Directory.Build.props` (SemVer: patch for fixes, minor for features); the publish workflow requires tag `vX.Y.Z` to match it. Skip both for CI, docs, test-only and other non-shipping changes.
+
+## Documentation audit for pull requests
+
+Before creating or finalizing every pull request:
+
+- Audit the repository's documentation, including the README and any docs directory, against the current implementation and the changes in the PR.
+- Update documentation affected by the PR, and correct other stale or inaccurate documentation when appropriate. Report unrelated issues that are outside the PR's scope.
+- In the PR description, summarize the documentation audit and updates. If no updates are needed, explain why; disclose anything that could not be verified.
