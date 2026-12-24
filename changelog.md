@@ -8,6 +8,10 @@ All notable changes to Softly are documented here. The format follows [Keep a Ch
 
 - Add named `HttpStatusCode` fluent assertions for registered HTTP statuses, reserved 306 and 418, and .NET status aliases.
 
+### Changed
+
+- Rename the MSTest base class to `SoftlyMSTest`. `SoftlyMSTestTest` remains available as an obsolete compatibility class that directs consumers to migrate.
+
 ## [0.4.0] - 2026-12-18
 
 ### Added

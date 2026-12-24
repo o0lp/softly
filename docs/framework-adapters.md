@@ -4,7 +4,7 @@ Install `Softly` plus the package for the framework used by the test project.
 
 | Package | Framework | Integration |
 |---|---|---|
-| `Softly.MSTest` | MSTest | `SoftlyMSTestTest` base class or `SoftlyMSTestLifecycle` hooks |
+| `Softly.MSTest` | MSTest | `SoftlyMSTest` base class or `SoftlyMSTestLifecycle` hooks |
 | `Softly.NUnit` | NUnit | `SoftlyNUnitTest` base class or `SoftlyNUnitLifecycle` hooks |
 | `Softly.XUnit` | xUnit v2 | `SoftlyXUnitTest` base class |
 | `Softly.XUnit.V3` | xUnit v3 | `SoftlyXUnitTest` base class in `Softly.XUnit.V3` |
@@ -13,7 +13,7 @@ Each adapter creates a separate log per test, routes assertion output to the fra
 
 ## MSTest
 
-Inherit from `SoftlyMSTestTest`; the adapter uses MSTest initialization and cleanup hooks:
+Inherit from `SoftlyMSTest`; the adapter uses MSTest initialization and cleanup hooks:
 
 ```csharp
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -21,7 +21,7 @@ using Softly.Extensions;
 using Softly.MSTest;
 
 [TestClass]
-public sealed class OrderTests : SoftlyMSTestTest
+public sealed class OrderTests : SoftlyMSTest
 {
     [TestMethod]
     public void ChecksOrder()

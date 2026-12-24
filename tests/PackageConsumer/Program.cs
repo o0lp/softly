@@ -7,7 +7,7 @@ using System.Runtime.InteropServices;
 
 var adapters = new[]
 {
-    typeof(Softly.MSTest.SoftlyMSTestTest),
+    typeof(Softly.MSTest.SoftlyMSTest),
     typeof(Softly.NUnit.SoftlyNUnitTest),
     typeof(Softly.XUnit.SoftlyXUnitTest),
     typeof(Softly.XUnit.V3.SoftlyXUnitTest),
