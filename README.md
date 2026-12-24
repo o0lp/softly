@@ -28,7 +28,7 @@ If the first line fails, the other three still run, and the test reports all fai
 | Package | Purpose |
 |---|---|
 | `Softly` | Framework-independent assertions, logging, redaction and txt report/log-file output. |
-| `Softly.MSTest` | MSTest adapter: `SoftlyMSTestTest`, `SoftlyMSTestLifecycle` and `SoftlyAssume`. |
+| `Softly.MSTest` | MSTest adapter: `SoftlyMSTest`, `SoftlyMSTestLifecycle` and `SoftlyAssume`. |
 | `Softly.NUnit` | NUnit adapter: `SoftlyNUnitTest`, `SoftlyNUnitLifecycle` and `SoftlyAssume`. |
 | `Softly.XUnit` | xUnit v2 adapter: `SoftlyXUnitTest`. |
 | `Softly.XUnit.V3` | xUnit v3 adapter: `SoftlyXUnitTest` (namespace `Softly.XUnit.V3`). |
@@ -60,7 +60,7 @@ The [Softly documentation guide](docs/index.md) covers the assertion API, framew
 
 ### MSTest
 
-Inherit from `SoftlyMSTestTest`. It creates an isolated log per test, writes output to the MSTest result and fails cleanup if any soft assertion failed.
+Inherit from `SoftlyMSTest`. It creates an isolated log per test, writes output to the MSTest result and fails cleanup if any soft assertion failed.
 
 ```csharp
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -69,7 +69,7 @@ using Softly.Extensions;
 using Softly.MSTest;
 
 [TestClass]
-public sealed class ExampleTests : SoftlyMSTestTest
+public sealed class ExampleTests : SoftlyMSTest
 {
     [TestMethod]
     public void ValuesAreChecked()
@@ -198,7 +198,7 @@ using var scope = TestLogs.BeginScope(output,
 - `LogPassingAssertions = false` suppresses passing output entirely; pass entries and numbering are still retained.
 - `FailHard` throws immediately on an assertion failure.
 - `IgnoreCase` sets the default for string comparisons. An explicit `ignoreCase` argument takes precedence.
-- With MSTest `SoftlyMSTestTest`, override `AssertionLogOptions` to apply options to every test.
+- With MSTest `SoftlyMSTest`, override `AssertionLogOptions` to apply options to every test.
 
 An individual assertion can replace the scope defaults for that assertion only:
 

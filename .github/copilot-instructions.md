@@ -26,5 +26,6 @@
 - Fix coverage regressions; never weaken the threshold or exclude production code.
 
 ## Packaging and docs
+- For every pull request, audit all documentation files and modify documentation where it is inaccurate or incomplete for the PR's changes.
 - Keep NuGet metadata, `README.md` (usage workflow) and `changelog.md` accurate when changing public APIs or package boundaries.
 - Any change to shipped `src/Softly*` package code (including bug fixes) needs a `changelog.md` entry and a `<Version>` bump in `Directory.Build.props` (SemVer: patch for fixes, minor for features); the publish workflow requires tag `vX.Y.Z` to match it. Skip both for CI, docs, test-only and other non-shipping changes.
