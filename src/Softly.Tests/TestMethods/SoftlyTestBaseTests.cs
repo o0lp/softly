@@ -113,7 +113,19 @@ public sealed class SoftlyTestBaseTests
         Assert.Contains("Assumption failed.", exception.Message);
     }
 
-    private sealed class Fixture : SoftlyMSTestTest
+    [TestMethod]
+    [TestCategory(TestTrait.Positive)]
+    public void LegacyMSTestBaseIsObsoleteWithMigrationMessage()
+    {
+        var legacyType = typeof(SoftlyMSTest).Assembly.GetType("Softly.MSTest.SoftlyMSTestTest", throwOnError: true)!;
+        var attribute = legacyType.GetCustomAttributes(typeof(ObsoleteAttribute), false)
+            .OfType<ObsoleteAttribute>()
+            .Single();
+
+        Assert.Contains("Inherit from SoftlyMSTest instead.", attribute.Message ?? string.Empty);
+    }
+
+    private sealed class Fixture : SoftlyMSTest
     {
         private readonly AssertionOptions _assertionOptions;
 
@@ -153,7 +165,7 @@ public sealed class ConsumerManagedSoftlyLifecycleIntegrationTests
 
 [TestClass]
 [TestCategory(TestTrait.Unit, TestTrait.Logging)]
-public sealed class SoftlyTestBaseLifecycleIntegrationTests : SoftlyMSTestTest
+public sealed class SoftlyTestBaseLifecycleIntegrationTests : SoftlyMSTest
 {
     [TestMethod]
     [TestCategory(TestTrait.Positive)]
