@@ -229,6 +229,9 @@ public static class AssertionExtensions
     /// <summary>Asserts that an HTTP status code equals the expected code.</summary>
     public static HttpStatusCode IsEqualTo(this HttpStatusCode actual, HttpStatusCode expected, [CallerArgumentExpression(nameof(actual))] string message = "", AssertionOptions? options = null) => Record(actual, () => Assertions.Verify(actual, options: options).Equals(expected, message));
 
+    /// <summary>Asserts that an HTTP status code is OK (200).</summary>
+    public static HttpStatusCode IsOk(this HttpStatusCode actual, [CallerArgumentExpression(nameof(actual))] string message = "", AssertionOptions? options = null) => Record(actual, () => Assertions.Verify(actual, options: options).IsOk(message));
+
     /// <summary>Asserts that an HTTP status code is successful.</summary>
     public static HttpStatusCode IsSuccessStatus(this HttpStatusCode actual, [CallerArgumentExpression(nameof(actual))] string message = "", AssertionOptions? options = null) => Record(actual, () => Assertions.Verify(actual, options: options).IsSuccess(message));
 
