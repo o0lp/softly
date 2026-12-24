@@ -12,6 +12,7 @@ using Softly.Extensions;
 customer.Name.IsNotNullOrWhiteSpace();
 customer.Age.IsInRange(18, 120, "customer age");
 new[] { "created", "validated" }.ContainsValue("validated");
+response.StatusCode.IsOk();
 ```
 
 The source expression becomes the default message. Supply a message to make a failure easier to understand in test output. Fluent assertions return the original value when possible, so multiple checks can be chained:
@@ -23,6 +24,8 @@ The source expression becomes the default message. Supply a message to make a fa
 ```
 
 String comparisons use ordinal, case-sensitive comparison by default. Set `ignoreCase: true` on supported methods or set `AssertionOptions.IgnoreCase` for a log to change the default; a per-call setting takes precedence.
+
+HTTP status extensions provide exact checks for registered statuses, including the temporary 104 registration and the reserved 306 and 418 values. Names include `IsOk()`, `IsCreated()`, `IsNotFound()`, and `IsTooManyRequests()`; aliases matching .NET's status names are also available. Import `Softly.Extensions` to use the added named checks with either fluent values or `Assertions.Verify(status)`. Use `IsEqualTo((HttpStatusCode)code)` for custom, unassigned, or future codes. The named checks compare the exact numeric value, not the whole status class; use `IsInformationalStatus()`, `IsSuccessStatus()`, and related class checks for that.
 
 ## Explicit factories
 
