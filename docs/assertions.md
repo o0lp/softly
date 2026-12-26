@@ -27,6 +27,26 @@ String comparisons use ordinal, case-sensitive comparison by default. Set `ignor
 
 HTTP status extensions provide exact checks for registered statuses, including the temporary 104 registration and the reserved 306 and 418 values. Names include `IsOk()`, `IsCreated()`, `IsNotFound()`, and `IsTooManyRequests()`; aliases matching .NET's status names are also available. Import `Softly.Extensions` to use the added named checks with either fluent values or `Assertions.Verify(status)`. Use `IsEqualTo((HttpStatusCode)code)` for custom, unassigned, or future codes. The named checks compare the exact numeric value, not the whole status class; use `IsInformationalStatus()`, `IsSuccessStatus()`, and related class checks for that.
 
+### `IsEmpty` and `IsNullOrEmpty` need an argument
+
+`Softly.Extensions` also contains two older helpers with the same names that return a `bool`: `items.IsEmpty()` and `text.IsNullOrEmpty()`. C# picks them when you pass no arguments, so those calls check nothing. They stay for compatibility. To assert, pass a message or use another form:
+
+```csharp
+items.IsEmpty("cart is empty");
+items.HasCount(0);
+Assertions.Verify(text).IsNullOrEmpty();
+```
+
+`Guid.IsEmpty()` and every other fluent assertion work without a message.
+
+### JSON text
+
+`IsJsonEquivalentTo` compares two JSON strings by content. Whitespace and property order do not matter; array order and null-valued properties do. Text that is not valid JSON is recorded as a failure.
+
+```csharp
+body.IsJsonEquivalentTo("""{ "status": "paid", "total": 10 }""", ignoreMembers: ["id", "createdAt"]);
+```
+
 ## Explicit factories
 
 Use factories when a call needs a specific log, `failHard` behavior, or assertion options:
@@ -69,7 +89,9 @@ The [API reference map](api-reference.md) points to each public assertion interf
 
 `AllSatisfy` follows universal-quantification semantics: it passes for an empty sequence. `AnySatisfy` fails and `NoneSatisfy` passes for an empty sequence. A null sequence is not treated as an empty sequence; use `IsNull` or `IsEmpty` according to the expectation.
 
-Some sequence assertions enumerate values for both evaluation and diagnostics. Prefer arrays, lists, or other repeatable collections over one-shot or side-effecting enumerables.
+Each sequence assertion enumerates the sequence once, and chained assertions enumerate it again. Use an array or list when you chain checks on a one-shot sequence.
+
+A failed comparison lists up to ten differences by position, or the missing and unexpected items when order is ignored.
 
 ## Structural object checks
 
@@ -82,7 +104,7 @@ Assertions.Verify(actualOrder).IsEquivalentTo(
     ignoreMembers: ["Id", "CreatedAt"]);
 ```
 
-Ignored names refer to serialized JSON property names, including names changed by serialization attributes. Structural equality is not CLR reference equality; use `AreSame` or `AreNotSame` when object identity is what matters.
+The fluent form is `actualOrder.IsEquivalentToIgnoring(expectedOrder, ["Id", "CreatedAt"])`. Ignored names refer to serialized JSON property names, including names changed by serialization attributes. Structural equality is not CLR reference equality; use `AreSame` or `AreNotSame` when object identity is what matters.
 
 ## Exceptions and workflow assertions
 

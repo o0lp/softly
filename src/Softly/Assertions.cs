@@ -234,6 +234,7 @@ public static class Assertions
     {
         Guard.ThrowIfNull(action);
         Guard.ThrowIfNull(logging);
+        var location = SourceLocator.CaptureCaller(logging, options);
 
         try
         {
@@ -248,12 +249,12 @@ public static class Assertions
             }
 
             logging.Fail(message, new ErrorMessage($"Expected exception '{typeof(TException).Name}', but '{exception.GetType().Name}' was thrown."), true, failHard,
-                FormatExceptionDetails(typeof(TException), exception, exactType), options);
+                FormatExceptionDetails(typeof(TException), exception, exactType), options, location);
             return null;
         }
 
         logging.Fail(message, new ErrorMessage($"Expected exception '{typeof(TException).Name}', but no exception was thrown."), true, failHard,
-            FormatExceptionDetails(typeof(TException), null, exactType), options);
+            FormatExceptionDetails(typeof(TException), null, exactType), options, location);
         return null;
     }
 
@@ -303,6 +304,7 @@ public static class Assertions
     public static async Task DoesNotThrowAsync(Func<Task> action, string? message = null, BaseLog? logging = null, bool failHard = false, AssertionOptions? options = null)
     {
         Guard.ThrowIfNull(action);
+        var location = SourceLocator.CaptureCaller(logging ?? TestLogs.Log, options);
         Exception? thrown = null;
         try
         {
@@ -312,7 +314,7 @@ public static class Assertions
             thrown = exception;
         }
 
-        RecordDoesNotThrow(thrown, message, logging, failHard, options);
+        RecordDoesNotThrow(thrown, message, logging, failHard, options, location);
     }
 
     /// <summary>Records whether an action throws the requested exception type with a message containing the expected text.</summary>
@@ -370,6 +372,8 @@ public static class Assertions
         var interval = pollInterval ?? TimeSpan.FromMilliseconds(250);
         Guard.ThrowIfLessThanOrEqual(interval, TimeSpan.Zero);
 
+        var log = logging ?? TestLogs.Log;
+        var location = SourceLocator.CaptureCaller(log, options);
         var stopwatch = Stopwatch.StartNew();
         var attempts = 0;
         Exception? lastError = null;
@@ -400,14 +404,13 @@ public static class Assertions
             .AppendLine(CultureInfo.InvariantCulture, $"Expected: condition true within {timeout}")
             .AppendLine(CultureInfo.InvariantCulture, $"Actual: {(satisfied ? "satisfied" : "not satisfied")} after {attempts} attempt(s) in {stopwatch.Elapsed}{(lastError is null || satisfied ? string.Empty : $" (last error: {lastError.GetType().Name}: {lastError.Message})")}")
             .ToString();
-        var log = logging ?? TestLogs.Log;
         if (satisfied)
         {
             log.Pass(message, $"Condition was satisfied after {attempts} attempt(s).", true, details, options);
         } else
         {
             var reason = $"Condition was not satisfied within {timeout} ({attempts} attempt(s)).{(lastError is null ? string.Empty : $" Last error: {lastError.GetType().Name}: {lastError.Message}")}";
-            log.Fail(message, new ErrorMessage(reason), true, failHard, details, options);
+            log.Fail(message, new ErrorMessage(reason), true, failHard, details, options, location);
         }
     }
 
@@ -444,7 +447,7 @@ public static class Assertions
             block();
         } catch (Exception exception) when (exception is not SoftlyException)
         {
-            log.Fail(name, new ErrorMessage(exception), false);
+            RecordUnexpectedException(log, name, exception);
         }
 
         ThrowIfBlockFailed(log, start);
@@ -465,10 +468,16 @@ public static class Assertions
             await block().ConfigureAwait(false);
         } catch (Exception exception) when (exception is not SoftlyException)
         {
-            log.Fail(name, new ErrorMessage(exception), false);
+            RecordUnexpectedException(log, name, exception);
         }
 
         ThrowIfBlockFailed(log, start);
+    }
+
+    private static void RecordUnexpectedException(BaseLog log, string? name, Exception exception)
+    {
+        var reason = LogSanitizer.Apply(exception.Message, log.AssertionOptions, log.Warning) ?? string.Empty;
+        log.Fail(name, new ErrorMessage(reason, exception.StackTrace ?? string.Empty), false, false, null, null, SourceLocator.FromException(exception));
     }
 
     private static void ThrowIfBlockFailed(BaseLog log, int start)
@@ -480,7 +489,7 @@ public static class Assertions
         }
     }
 
-    private static void RecordDoesNotThrow(Exception? thrown, string? message, BaseLog? logging, bool failHard, AssertionOptions? options)
+    private static void RecordDoesNotThrow(Exception? thrown, string? message, BaseLog? logging, bool failHard, AssertionOptions? options, string? location = null)
     {
         var log = logging ?? TestLogs.Log;
         var details = new StringBuilder()
@@ -493,7 +502,7 @@ public static class Assertions
             log.Pass(message, "No exception was thrown.", true, details, options);
         } else
         {
-            log.Fail(message, new ErrorMessage(thrown), true, failHard, details, options);
+            log.Fail(message, new ErrorMessage(thrown), true, failHard, details, options, location);
         }
     }
 

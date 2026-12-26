@@ -125,7 +125,7 @@ public sealed class AssertionsEnumerableTests
     public void AllSatisfyFailsWhenAnyElementViolatesPredicate()
     {
         var output = new StringWriter(new StringBuilder());
-        using var scope = TestLogs.BeginScope(new TestContextLogWriter(TestContext, output));
+        using var scope = TestLogs.BeginScope(new TestContextLogWriter(TestContext, output), new AssertionOptions { IncludeSourceLocation = false });
 
         new[] { 1, 2, -1 }.AllSatisfy(value => value > 0, "one non-positive element");
         var actualOutput = output.ToString();

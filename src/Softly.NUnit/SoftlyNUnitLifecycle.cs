@@ -26,7 +26,7 @@ public static class SoftlyNUnitLifecycle
 
     /// <summary>
     /// Fails the NUnit test if any soft assertions failed, writes the log file when <see cref="SoftlyLogFiles"/> is enabled,
-    /// attaches that file to the NUnit result, then restores the previous log.
+    /// attaches that file and any files registered with <see cref="BaseLog.AddResultFilePath(string)"/> to the NUnit result, then restores the previous log.
     /// </summary>
     public static void Cleanup()
     {
@@ -38,10 +38,22 @@ public static class SoftlyNUnitLifecycle
 
         try
         {
-            var path = SoftlyLogFiles.WriteIfEnabled(scope.Log, TestContext.CurrentContext.Test.FullName);
-            if (path is not null)
+            try
             {
-                TestContext.AddTestAttachment(path);
+                var path = SoftlyLogFiles.WriteIfEnabled(scope.Log, TestContext.CurrentContext.Test.FullName);
+                if (path is not null)
+                {
+                    TestContext.AddTestAttachment(path);
+                }
+
+                foreach (var evidence in scope.Log.GetResultFilePaths().Where(File.Exists))
+                {
+                    TestContext.AddTestAttachment(evidence);
+                }
+            } catch (Exception exception) when (scope.Log.FailCount > 0)
+            {
+                // Assertion failures matter more than a report that could not be written.
+                scope.Log.Warning($"The Softly log files could not be written or attached ({exception.GetType().Name}: {exception.Message}).");
             }
 
             try
@@ -49,7 +61,8 @@ public static class SoftlyNUnitLifecycle
                 scope.Log.ThrowIfFailed();
             } catch (SoftlyException exception)
             {
-                Assert.Fail(exception.Message);
+                // Assert.Fail would also record the message on the test result, so NUnit would print every failure twice.
+                throw new AssertionException(exception.Message);
             }
         } finally
         {
@@ -61,6 +74,12 @@ public static class SoftlyNUnitLifecycle
     private sealed class NUnitTextWriter : TextWriter
     {
         public override Encoding Encoding => Encoding.UTF8;
+
+        public override void Write(char value) => TestContext.Out.Write(value.ToString());
+
+        public override void Write(string? value) => TestContext.Out.Write(value ?? string.Empty);
+
+        public override void WriteLine() => TestContext.Out.WriteLine(string.Empty);
 
         public override void WriteLine(string? value) => TestContext.Out.WriteLine(value ?? string.Empty);
     }

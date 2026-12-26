@@ -56,4 +56,6 @@ scope.Log.ThrowIfFailed();
 
 ## Make a failure fail the test
 
-An adapter performs this step automatically. In a custom integration, call `BaseLog.ThrowIfFailed()` once after all assertions. It throws `SoftlyException` containing the recorded failures. Alternatively, inspect `Assertions.TakeSummary()` in teardown, but note that taking a summary removes those assertion entries from the log; handle the returned failed count yourself.
+An adapter performs this step automatically. Without an adapter or a scope, failures go to a log that nothing checks and the test passes. Set `SOFTLY_REQUIRE_SCOPE=true` in your test environment to make such assertions throw instead.
+
+In a custom integration, call `BaseLog.ThrowIfFailed()` once after all assertions. It throws `SoftlyException` containing the recorded failures. Alternatively, inspect `Assertions.TakeSummary()` in teardown, but note that taking a summary removes those assertion entries from the log; handle the returned failed count yourself.

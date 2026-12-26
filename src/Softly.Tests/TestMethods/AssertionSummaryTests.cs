@@ -189,7 +189,7 @@ public sealed class AssertionSummaryTests
     public void FailureOutputIncludesAssertionMessageAndReason()
     {
         var output = new StringWriter(new StringBuilder());
-        using var scope = TestLogs.BeginScope(new TestContextLogWriter(TestContext, output));
+        using var scope = TestLogs.BeginScope(new TestContextLogWriter(TestContext, output), new AssertionOptions { IncludeSourceLocation = false });
 
         true.IsTrue("prior assertion");
         false.IsTrue("expected true");

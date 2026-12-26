@@ -20,8 +20,14 @@ public sealed record AssertionOptions
     /// <summary>Gets whether string comparisons should ignore case when no per-comparison setting is supplied. Defaults to <see langword="false"/>.</summary>
     public bool IgnoreCase { get; init; }
 
-    /// <summary>Gets whether common secrets (password, client_secret, pw, token, api_key and similar) in URL query strings and JSON properties are masked in logs. Defaults to <see langword="true"/>.</summary>
+    /// <summary>Gets whether common secrets (password, client_secret, pw, token, accessToken, api_key and similar) in URL query strings, connection strings, JSON properties and authorization headers are masked in logs. Defaults to <see langword="true"/>.</summary>
     public bool RedactSensitiveValues { get; init; } = true;
+
+    /// <summary>
+    /// Gets whether failures include the test source file and line that made the assertion. Defaults to <see langword="true"/>.
+    /// The location needs debug symbols (a PDB) for the test assembly and costs nothing for passing synchronous assertions.
+    /// </summary>
+    public bool IncludeSourceLocation { get; init; } = true;
 
     /// <summary>Gets an optional callback that rewrites log text, for example to mask organisation-specific secrets, before it is written or stored.</summary>
     public Func<string, string>? Redact { get; init; }

@@ -8,6 +8,7 @@ public static class IEnumerableTExtensions
     /// <summary>
     /// Determines whether the sequence contains no elements.
     /// </summary>
+    /// <remarks>This is a plain check, not an assertion. To assert, pass a message to the assertion of the same name.</remarks>
     /// <typeparam name="T">The type of the elements in the sequence.</typeparam>
     /// <param name="self">The sequence to check.</param>
     /// <returns><see langword="true"/> if the sequence is empty; otherwise, <see langword="false"/>.</returns>
