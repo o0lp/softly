@@ -32,6 +32,13 @@ public class AssertionsLists(List<string> actual, BaseLog logging, bool failHard
     public void Equals(List<string> expected, string? message = null, bool sortLists = false)
     {
         Expected = expected;
+        if (Actual is null)
+        {
+            AssertionRecorder.Record(Logging, failHard, _assertionOptions, expected is null, message, "String list was null.", "List equality",
+                expected is null ? "<null>" : expected.GetJsonFromObject(formatting: Formatting.None), "<null>");
+            return;
+        }
+
         AreEqual(message, sortLists);
     }
 

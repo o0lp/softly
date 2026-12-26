@@ -39,6 +39,7 @@ internal sealed class AssertionsEquality<T>(T actual, BaseLog logging, Assertion
                 null => "<null>",
                 string text => text,
                 BigInteger number => number.ToString(CultureInfo.InvariantCulture),
+                DateTime or DateTimeOffset => ValueFormatter.Format(value),
                 Enum or IConvertible or Guid or TimeSpan or DateTimeOffset => Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty,
                 _ => FormatComplex(value)
             };

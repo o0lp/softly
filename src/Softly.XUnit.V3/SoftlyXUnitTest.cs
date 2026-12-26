@@ -87,10 +87,17 @@ public abstract class SoftlyXUnitTest : IDisposable, IAsyncDisposable
         _disposed = true;
         try
         {
-            var path = SoftlyLogFiles.WriteIfEnabled(_scope.Log, TestName ?? GetType().Name);
-            if (path is not null)
+            try
             {
-                _output.WriteLine($"Softly log file: {path}");
+                var path = SoftlyLogFiles.WriteIfEnabled(_scope.Log, TestName ?? GetType().Name);
+                if (path is not null)
+                {
+                    _output.WriteLine($"Softly log file: {path}");
+                }
+            } catch (Exception exception) when (_scope.Log.FailCount > 0)
+            {
+                // Assertion failures matter more than a report that could not be written.
+                _scope.Log.Warning($"The Softly log file could not be written ({exception.GetType().Name}: {exception.Message}).");
             }
 
             _scope.Log.ThrowIfFailed();

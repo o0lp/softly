@@ -105,6 +105,36 @@ public sealed class SoftlyTestBaseTests
     }
 
     [TestMethod]
+    [DoNotParallelize]
+    [TestCategory(TestTrait.Negative)]
+    public void AnUnwritableReportDoesNotHideAssertionFailures()
+    {
+        // A file where the directory should be makes the report impossible to write.
+        var blocker = Path.GetTempFileName();
+        var previousDirectory = SoftlyLogFiles.Directory;
+        var previous = SoftlyLogFiles.Enabled;
+        try
+        {
+            using var previousScope = TestLogs.BeginScope(TextWriter.Null);
+            var fixture = new Fixture(TestContext);
+            fixture.InitializeSoftly();
+            fixture.Log.AddResultFilePath(blocker);
+            false.IsTrue("real failure");
+            SoftlyLogFiles.Directory = blocker;
+            SoftlyLogFiles.Enabled = true;
+
+            var exception = Assert.ThrowsExactly<AssertFailedException>(fixture.CleanupSoftly);
+
+            Assert.Contains("real failure", exception.Message);
+        } finally
+        {
+            SoftlyLogFiles.Enabled = previous;
+            SoftlyLogFiles.Directory = previousDirectory;
+            File.Delete(blocker);
+        }
+    }
+
+    [TestMethod]
     [TestCategory(TestTrait.Negative)]
     public void AssumeUsesDefaultMessage()
     {

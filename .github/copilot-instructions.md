@@ -20,12 +20,28 @@
 - Assertions must fail softly (record and continue). Failure output must stay copy-paste friendly for bug reports, and assertion names should read fluently.
 - Logged values pass through `LogSanitizer` redaction and truncation. When redacting URL query parameters, handle `password`, `client_secret` and `pw`. Never log secrets unredacted.
 
+## Compatibility
+- Never break consumers: do not remove, rename or change the signature of a public member, and do not add members to public interfaces (`IAssertions*`, `ILogFormatter`). Expose new checks as extension methods.
+- Do not add optional parameters to existing public methods; compiled consumers would fail with `MissingMethodException`. Add an overload, or an `AssertionOptions` property.
+- Before adding a fluent overload, check that existing calls still compile and bind to the same method, including calls that pass `null` or only a message.
+- `IsEmpty()` and `IsNullOrEmpty()` without arguments bind to legacy `bool` helpers and assert nothing. Do not use them in tests or examples; pass a message.
+- `PackageValidationBaselineVersion` must be the last published version. Do not lower it or add suppressions to pass validation.
+
+## Diagnostics
+- Format values with `ValueFormatter`, not string interpolation, so text does not depend on the culture and dates keep fractional seconds.
+- Failures carry the caller's file and line through `SourceLocator`. Synchronous assertions need no extra code. Asynchronous ones must call `SourceLocator.CaptureCaller` before the first `await`.
+- Keep `Message:` as the last line of a formatted failure.
+- Record a problem with the actual value as a soft failure. Throw only when the caller passed an invalid argument.
+- Adapter writers must forward `Write` as well as `WriteLine`; `BaseLog.Info` uses both.
+
 ## Testing
 - Give each test its own `BaseLog` and call `ThrowIfFailed()` (or the framework adapter's teardown) so accumulated failures fail the test.
 - Add focused tests for new and changed behavior, including regression tests for assertion semantics: empty and unequal collection dimensions, string comparison direction/case/null behavior, and structural object equality.
 - Fix coverage regressions; never weaken the threshold or exclude production code.
 
 ## Packaging and docs
+- Document a new assertion in the README catalog and `docs/assertions.md`, and a new option in `docs/logging.md`. README links must be absolute because nuget.org shows the README.
+- When a convention changes, update this file and `AGENTS.md` in the same pull request.
 - For every pull request, audit all documentation files and modify documentation where it is inaccurate or incomplete for the PR's changes.
 - Keep NuGet metadata, `README.md` (usage workflow) and `changelog.md` accurate when changing public APIs or package boundaries.
 - Any change to shipped `src/Softly*` package code (including bug fixes) needs a `changelog.md` entry and a `<Version>` bump in `Directory.Build.props` (SemVer: patch for fixes, minor for features); the publish workflow requires tag `vX.Y.Z` to match it. Skip both for CI, docs, test-only and other non-shipping changes.

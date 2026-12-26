@@ -39,14 +39,15 @@ public sealed class AssertionsHttpResponses(HttpResponseMessage? actual, BaseLog
     public async Task ContentContainsAsync(string expected, string? message = null)
     {
         Guard.ThrowIfNull(expected);
+        var location = SourceLocator.CaptureCaller(Logging, assertionOptions);
         var body = actual?.Content is null ? null : await actual.Content.ReadAsStringAsync().ConfigureAwait(false);
 #if NETSTANDARD2_0
-        Record(body is not null && body.IndexOf(expected, StringComparison.Ordinal) >= 0, message, $"Expected the response body to contain '{expected}'.",
-            "ContentContains", $"body contains '{expected}'", body ?? "<no content>");
+        var found = body is not null && body.IndexOf(expected, StringComparison.Ordinal) >= 0;
 #else
-        Record(body is not null && body.Contains(expected, StringComparison.Ordinal), message, $"Expected the response body to contain '{expected}'.",
-            "ContentContains", $"body contains '{expected}'", body ?? "<no content>");
+        var found = body is not null && body.Contains(expected, StringComparison.Ordinal);
 #endif
+        AssertionRecorder.Record(Logging, failHard, assertionOptions, found, message, $"Expected the response body to contain '{expected}'.",
+            "ContentContains", $"body contains '{expected}'", body ?? "<no content>", location);
     }
 
     private string StatusText => actual is null ? "<null response>" : $"{(int)actual.StatusCode} ({actual.StatusCode})";

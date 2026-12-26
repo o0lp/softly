@@ -10,6 +10,7 @@ public static class StringExtensions
         /// <summary>
         /// Determines whether the string is null or empty.
         /// </summary>
+        /// <remarks>This is a plain check, not an assertion. To assert, pass a message to the assertion of the same name.</remarks>
         /// <returns><see langword="true"/> if the string is null or empty; otherwise, <see langword="false"/>.</returns>
         public bool IsNullOrEmpty()
         {

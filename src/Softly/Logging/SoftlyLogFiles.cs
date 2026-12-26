@@ -29,16 +29,7 @@ public static class SoftlyLogFiles
     /// <summary>Gets whether log files are currently enabled.</summary>
     public static bool IsEnabled
     {
-        get
-        {
-            if (Enabled is { } enabled)
-            {
-                return enabled;
-            }
-
-            var value = Environment.GetEnvironmentVariable(EnabledVariable);
-            return string.Equals(value, "true", StringComparison.OrdinalIgnoreCase) || value == "1";
-        }
+        get => Enabled ?? TestLogs.IsVariableEnabled(EnabledVariable);
     }
 
     /// <summary>Gets the directory log files are written to.</summary>

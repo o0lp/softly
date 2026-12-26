@@ -4,13 +4,43 @@ All notable changes to Softly are documented here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [1.1.0] - Unreleased
+
 ### Added
 
-- Add named `HttpStatusCode` fluent assertions for registered HTTP statuses, reserved 306 and 418, and .NET status aliases.
+- Failed assertions show the test source file and line, in the failure message, the log, `BaseConsoleLog.SourceLocation` and `AssertionFailure.SourceLocation`. Set `AssertionOptions.IncludeSourceLocation` to `false` to turn it off. Helpers marked `[StackTraceHidden]` are skipped.
+- Fluent assertions for sequences (`ContainsAll`, `HasNoDuplicates`, `IsInOrder`, `IsInDescendingOrder`, `NoneSatisfy`), dictionaries (`HasKey`, `DoesNotHaveKey`, `HasEntry`), dates (`IsOnOrBefore`, `IsOnOrAfter`), strings (`HasLength`, `DoesNotMatch`), `TimeSpan`, `Guid`, `Uri` and `HttpResponseMessage`, plus `IsOneOf` for any value.
+- `IsJsonEquivalentTo` compares JSON text by content, and `IsEquivalentToIgnoring` is a fluent structural comparison with ignored members.
+- `JsonLogFormatter` writes machine-readable reports.
+- `TestLogs.RequireScope` (or `SOFTLY_REQUIRE_SCOPE=true`) makes assertions throw when no test log is active, so a test that forgot its adapter cannot pass silently.
+- The MSTest and NUnit adapters attach existing files registered with `BaseLog.AddResultFilePath` to the test result.
+
+### Changed
+
+- Failed sequence comparisons list up to ten differences, showing complex elements as JSON.
+- Dates in assertion text use `yyyy-MM-dd HH:mm:ss` with fractional seconds when present, so values less than a second apart no longer look equal.
+
+### Fixed
+
+- NUnit no longer prints the full failure list twice.
+- `Info` and `Write` output reaches the test output in the MSTest, NUnit and xUnit v2 adapters. It was dropped before.
+- A report that cannot be written no longer hides the assertion failures of the same test.
+- A regular expression timeout, or a null string list, is recorded as a soft failure instead of stopping the test.
+- Secrets are also masked in camelCase and hyphenated names such as `accessToken`, numeric JSON values, JSON nested in strings, connection strings, `Authorization` headers and bearer tokens, and in unexpected exceptions inside `Soft` blocks.
+- Numbers in assertion text use the same format in every culture.
+- Sequence assertions enumerate the sequence once.
+
+## [1.0.0] - 2026-12-24
 
 ### Changed
 
 - Rename the MSTest base class to `SoftlyMSTest`. `SoftlyMSTestTest` remains available as an obsolete compatibility class that directs consumers to migrate.
+
+## [0.5.0] - 2026-12-24
+
+### Added
+
+- Add named `HttpStatusCode` fluent assertions for registered HTTP statuses, reserved 306 and 418, and .NET status aliases.
 
 ## [0.4.0] - 2026-12-18
 
@@ -84,6 +114,9 @@ First public release.
 - Log file names replace Windows-reserved characters on every OS, so names are identical across platforms.
 - JSON serializer options are cached and reused, which speeds up object and equivalence assertions.
 
-[Unreleased]: https://github.com/o0lp/Softly/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/o0lp/Softly/compare/v1.0.0...HEAD
+[1.1.0]: https://github.com/o0lp/Softly/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/o0lp/Softly/compare/v0.5.0...v1.0.0
+[0.5.0]: https://github.com/o0lp/Softly/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/o0lp/Softly/compare/v0.3.2...v0.4.0
 [0.1.0]: https://github.com/o0lp/Softly/releases/tag/v0.1.0

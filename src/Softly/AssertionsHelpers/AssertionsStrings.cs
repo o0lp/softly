@@ -97,8 +97,14 @@ public class AssertionsStrings(string? actual, BaseLog logging, bool failHard = 
             options |= RegexOptions.IgnoreCase;
         }
 
-        var matches = Actual is not null && Regex.IsMatch(Actual, pattern, options, TimeSpan.FromSeconds(1));
-        RecordResult(matches, message, $"match regular expression '{pattern}'");
+        try
+        {
+            var matches = Actual is not null && Regex.IsMatch(Actual, pattern, options, TimeSpan.FromSeconds(1));
+            RecordResult(matches, message, $"match regular expression '{pattern}'");
+        } catch (RegexMatchTimeoutException)
+        {
+            RecordResult(false, message, $"match regular expression '{pattern}' within 1 second (matching timed out)");
+        }
     }
 
     /// <summary>Asserts that the actual string is null, empty, or consists only of whitespace.</summary>

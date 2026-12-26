@@ -41,6 +41,37 @@ public sealed class XUnitAdapterTests : SoftlyXUnitTest
         inner.Dispose();
     }
 
+    [Fact]
+    public void PartialWritesAreJoinedIntoLinesAndFlushedOnDispose()
+    {
+        var output = new RecordingOutput();
+        var test = new WritingTest(output);
+        test.WriteEntries();
+        test.Dispose();
+
+        Assert.Equal(["informational line", "partial line", "unfinished"], output.Lines);
+    }
+
+    private sealed class WritingTest(ITestOutputHelper output) : SoftlyXUnitTest(output)
+    {
+        public void WriteEntries()
+        {
+            Logging.Info("informational line");
+            Logging.Write("partial ");
+            Logging.WriteLine("line");
+            Logging.Write("unfinished");
+        }
+    }
+
+    private sealed class RecordingOutput : ITestOutputHelper
+    {
+        public List<string> Lines { get; } = [];
+
+        public void WriteLine(string message) => Lines.Add(message);
+
+        public void WriteLine(string format, params object[] args) => Lines.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, format, args));
+    }
+
     private sealed class FailingTest(ITestOutputHelper output) : SoftlyXUnitTest(output)
     {
         public void RecordFailures() => "a".IsEqualTo("b", "inner failure");

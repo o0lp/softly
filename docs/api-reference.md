@@ -37,7 +37,7 @@ All factories accept an optional `BaseLog`, `failHard` setting, and `AssertionOp
 | `IAssertionsStatusCodes` / `IAssertionsHttpResponses` | HTTP status and response checks | [IAssertionsStatusCodes.cs](../src/Softly/AssertionsHelpers/Interfaces/IAssertionsStatusCodes.cs) |
 | `IAssertionsCollections` | Nested string-list comparisons | [IAssertionsCollections.cs](../src/Softly/AssertionsHelpers/Interfaces/IAssertionsCollections.cs) |
 
-Fluent extensions are in [`Softly.Extensions.AssertionExtensions`](../src/Softly/Extensions/AssertionExtensions.cs). Their messages default to the source expression and they return the original value where possible.
+Fluent extensions are in [`Softly.Extensions.AssertionExtensions`](../src/Softly/Extensions/AssertionExtensions.cs). Extensions for sequences, dictionaries, dates, durations, GUIDs, URIs, JSON text and HTTP responses are in [`ValueAssertionExtensions`](../src/Softly/Extensions/ValueAssertionExtensions.cs), and named HTTP statuses are in [`HttpStatusCodeExtensions`](../src/Softly/Extensions/HttpStatusCodeExtensions.cs). Their messages default to the source expression and they return the original value where possible.
 
 ## Workflow helpers
 
@@ -58,6 +58,7 @@ See [Assertions.cs](../src/Softly/Assertions.cs) for signatures and XML comments
 | `TestLogs` / `TestLogScope` | Associates a per-test log with the current async execution context | [TestLogs.cs](../src/Softly/Logging/TestLogs.cs), [TestLogScope.cs](../src/Softly/Logging/TestLogScope.cs) |
 | `AssertionOptions` | Configures pass output, hard failures, redaction, callbacks, and truncation | [AssertionOptions.cs](../src/Softly/Logging/AssertionOptions.cs) |
 | `SoftlyLogFiles` / `ILogFormatter` | Writes reports and supports custom report formatting | [SoftlyLogFiles.cs](../src/Softly/Logging/SoftlyLogFiles.cs), [ILogFormatter.cs](../src/Softly/Logging/ILogFormatter.cs) |
+| `TextLogFormatter` / `JsonLogFormatter` | Built-in report formats | [TextLogFormatter.cs](../src/Softly/Logging/TextLogFormatter.cs), [JsonLogFormatter.cs](../src/Softly/Logging/JsonLogFormatter.cs) |
 | `AssertionSummary` | Represents counts returned by `TakeSummary` | [AssertionSummary.cs](../src/Softly/AssertionSummary.cs) |
 | `SoftlyException` | Carries accumulated failed assertions | [SoftlyException.cs](../src/Softly/Exceptions/SoftlyException.cs) |
 

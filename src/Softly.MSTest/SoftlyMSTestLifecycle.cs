@@ -32,7 +32,7 @@ public static class SoftlyMSTestLifecycle
 
     /// <summary>
     /// Fails the MSTest if any soft assertions failed, writes the log file when <see cref="SoftlyLogFiles"/> is enabled,
-    /// attaches that file to the MSTest result, then restores the previous log.
+    /// attaches that file and any files registered with <see cref="BaseLog.AddResultFilePath(string)"/> to the MSTest result, then restores the previous log.
     /// </summary>
     /// <param name="testContext">The current MSTest context, used to name and attach the log file. Optional.</param>
     public static void Cleanup(TestContext? testContext = null)
@@ -45,10 +45,22 @@ public static class SoftlyMSTestLifecycle
 
         try
         {
-            var path = SoftlyLogFiles.WriteIfEnabled(scope.Log, testContext?.TestDisplayName);
-            if (path is not null)
+            try
             {
-                testContext?.AddResultFile(path);
+                var path = SoftlyLogFiles.WriteIfEnabled(scope.Log, testContext?.TestDisplayName);
+                if (path is not null)
+                {
+                    testContext?.AddResultFile(path);
+                }
+
+                foreach (var evidence in scope.Log.GetResultFilePaths().Where(File.Exists))
+                {
+                    testContext?.AddResultFile(evidence);
+                }
+            } catch (Exception exception) when (scope.Log.FailCount > 0)
+            {
+                // Assertion failures matter more than a report that could not be written.
+                scope.Log.Warning($"The Softly log files could not be written or attached ({exception.GetType().Name}: {exception.Message}).");
             }
 
             scope.Log.AssertAll();
@@ -62,6 +74,12 @@ public static class SoftlyMSTestLifecycle
     private sealed class TestContextTextWriter(TestContext testContext) : TextWriter
     {
         public override Encoding Encoding => Encoding.UTF8;
+
+        public override void Write(char value) => testContext.Write(value.ToString());
+
+        public override void Write(string? value) => testContext.Write(value ?? string.Empty);
+
+        public override void WriteLine() => testContext.WriteLine(string.Empty);
 
         public override void WriteLine(string? value) => testContext.WriteLine(value ?? string.Empty);
     }
