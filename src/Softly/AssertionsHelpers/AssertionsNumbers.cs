@@ -17,22 +17,22 @@ public sealed class AssertionsNumbers<T>(T actual, BaseLog logging, bool failHar
     public BaseLog Logging { get; } = logging;
 
     /// <inheritdoc/>
-    public void Equals(T expected, string? message = null) => Record(Eq(Actual, expected), message, $"Expected '{expected}', actual '{Actual}'.", "Equals", expected, Actual);
+    public void Equals(T expected, string? message = null) => Record(Eq(Actual, expected), message, $"Expected '{ValueFormatter.Format(expected)}', actual '{ValueFormatter.Format(Actual)}'.", "Equals", expected, Actual);
 
     /// <inheritdoc/>
-    public void DoesNotEqual(T expected, string? message = null) => Record(!Eq(Actual, expected), message, $"Expected value to differ from '{expected}', actual '{Actual}'.", "DoesNotEqual", expected, Actual);
+    public void DoesNotEqual(T expected, string? message = null) => Record(!Eq(Actual, expected), message, $"Expected value to differ from '{ValueFormatter.Format(expected)}', actual '{ValueFormatter.Format(Actual)}'.", "DoesNotEqual", expected, Actual);
 
     /// <inheritdoc/>
-    public void IsGreaterThan(T expected, string? message = null) => Record(Gt(Actual, expected), message, $"Expected '{Actual}' to be greater than '{expected}'.", "IsGreaterThan", $"greater than {expected}", Actual);
+    public void IsGreaterThan(T expected, string? message = null) => Record(Gt(Actual, expected), message, $"Expected '{ValueFormatter.Format(Actual)}' to be greater than '{ValueFormatter.Format(expected)}'.", "IsGreaterThan", $"greater than {ValueFormatter.Format(expected)}", Actual);
 
     /// <inheritdoc/>
-    public void IsGreaterThanOrEqualTo(T expected, string? message = null) => Record(Ge(Actual, expected), message, $"Expected '{Actual}' to be greater than or equal to '{expected}'.", "IsGreaterThanOrEqualTo", $"greater than or equal to {expected}", Actual);
+    public void IsGreaterThanOrEqualTo(T expected, string? message = null) => Record(Ge(Actual, expected), message, $"Expected '{ValueFormatter.Format(Actual)}' to be greater than or equal to '{ValueFormatter.Format(expected)}'.", "IsGreaterThanOrEqualTo", $"greater than or equal to {ValueFormatter.Format(expected)}", Actual);
 
     /// <inheritdoc/>
-    public void IsLessThan(T expected, string? message = null) => Record(Lt(Actual, expected), message, $"Expected '{Actual}' to be less than '{expected}'.", "IsLessThan", $"less than {expected}", Actual);
+    public void IsLessThan(T expected, string? message = null) => Record(Lt(Actual, expected), message, $"Expected '{ValueFormatter.Format(Actual)}' to be less than '{ValueFormatter.Format(expected)}'.", "IsLessThan", $"less than {ValueFormatter.Format(expected)}", Actual);
 
     /// <inheritdoc/>
-    public void IsLessThanOrEqualTo(T expected, string? message = null) => Record(Le(Actual, expected), message, $"Expected '{Actual}' to be less than or equal to '{expected}'.", "IsLessThanOrEqualTo", $"less than or equal to {expected}", Actual);
+    public void IsLessThanOrEqualTo(T expected, string? message = null) => Record(Le(Actual, expected), message, $"Expected '{ValueFormatter.Format(Actual)}' to be less than or equal to '{ValueFormatter.Format(expected)}'.", "IsLessThanOrEqualTo", $"less than or equal to {ValueFormatter.Format(expected)}", Actual);
 
     /// <inheritdoc/>
     public void IsInRange(T minimum, T maximum, string? message = null)
@@ -42,7 +42,7 @@ public sealed class AssertionsNumbers<T>(T actual, BaseLog logging, bool failHar
             throw new ArgumentException("The minimum value cannot be greater than the maximum value.", nameof(minimum));
         }
 
-        Record(Ge(Actual, minimum) && Le(Actual, maximum), message, $"Expected '{Actual}' to be in the inclusive range [{minimum}, {maximum}].", "IsInRange", $"[{minimum}, {maximum}]", Actual);
+        Record(Ge(Actual, minimum) && Le(Actual, maximum), message, $"Expected '{ValueFormatter.Format(Actual)}' to be in the inclusive range [{ValueFormatter.Format(minimum)}, {ValueFormatter.Format(maximum)}].", "IsInRange", $"[{ValueFormatter.Format(minimum)}, {ValueFormatter.Format(maximum)}]", Actual);
     }
 
     /// <inheritdoc/>
@@ -54,7 +54,7 @@ public sealed class AssertionsNumbers<T>(T actual, BaseLog logging, bool failHar
         }
 
         Record(IsWithinTolerance(expected, tolerance), message,
-            $"Expected '{Actual}' to be within tolerance '{tolerance}' of '{expected}'.", "IsCloseTo", $"{expected} ± {tolerance}", Actual);
+            $"Expected '{ValueFormatter.Format(Actual)}' to be within tolerance '{ValueFormatter.Format(tolerance)}' of '{ValueFormatter.Format(expected)}'.", "IsCloseTo", $"{ValueFormatter.Format(expected)} ± {ValueFormatter.Format(tolerance)}", Actual);
     }
 
     private static bool Eq(T left, T right) => NumberOperations.AreEqual(left, right);
@@ -121,8 +121,8 @@ public sealed class AssertionsNumbers<T>(T actual, BaseLog logging, bool failHar
     {
         var details = new StringBuilder()
             .AppendLine(CultureInfo.InvariantCulture, $"Assertion: {assertion}")
-            .AppendLine(CultureInfo.InvariantCulture, $"Expected: {expected}")
-            .AppendLine(CultureInfo.InvariantCulture, $"Actual: {actual}")
+            .AppendLine(CultureInfo.InvariantCulture, $"Expected: {ValueFormatter.Format(expected)}")
+            .AppendLine(CultureInfo.InvariantCulture, $"Actual: {ValueFormatter.Format(actual)}")
             .ToString();
 
         if (passed)

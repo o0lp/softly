@@ -12,6 +12,7 @@ namespace Softly.XUnit;
 public abstract class SoftlyXUnitTest : IDisposable
 {
     private readonly ITestOutputHelper _output;
+    private readonly OutputWriter _writer;
     private readonly TestLogScope _scope;
     private bool _disposed;
 
@@ -29,7 +30,8 @@ public abstract class SoftlyXUnitTest : IDisposable
         }
 #endif
         _output = output;
-        _scope = TestLogs.BeginScope(new OutputWriter(output), assertionOptions);
+        _writer = new OutputWriter(output);
+        _scope = TestLogs.BeginScope(_writer, assertionOptions);
     }
 
     /// <summary>Gets the log shared by ambient extensions and explicit Verify calls.</summary>
@@ -57,12 +59,20 @@ public abstract class SoftlyXUnitTest : IDisposable
         _disposed = true;
         try
         {
-            var path = SoftlyLogFiles.WriteIfEnabled(_scope.Log, TestName ?? GetType().Name);
-            if (path is not null)
+            try
             {
-                _output.WriteLine($"Softly log file: {path}");
+                var path = SoftlyLogFiles.WriteIfEnabled(_scope.Log, TestName ?? GetType().Name);
+                if (path is not null)
+                {
+                    _output.WriteLine($"Softly log file: {path}");
+                }
+            } catch (Exception exception) when (_scope.Log.FailCount > 0)
+            {
+                // Assertion failures matter more than a report that could not be written.
+                _scope.Log.Warning($"The Softly log file could not be written ({exception.GetType().Name}: {exception.Message}).");
             }
 
+            _writer.Flush();
             _scope.Log.ThrowIfFailed();
         } finally
         {
@@ -74,6 +84,28 @@ public abstract class SoftlyXUnitTest : IDisposable
     {
         public override Encoding Encoding => Encoding.UTF8;
 
-        public override void WriteLine(string? value) => output.WriteLine(value ?? string.Empty);
+        // The xUnit v2 output helper only writes whole lines, so partial writes wait for the end of the line.
+        private readonly StringBuilder _pending = new();
+
+        public override void Write(char value) => _pending.Append(value);
+
+        public override void Write(string? value) => _pending.Append(value);
+
+        public override void WriteLine() => WriteLine(string.Empty);
+
+        public override void WriteLine(string? value)
+        {
+            var line = _pending.Append(value).ToString();
+            _pending.Clear();
+            output.WriteLine(line);
+        }
+
+        public override void Flush()
+        {
+            if (_pending.Length > 0)
+            {
+                WriteLine(string.Empty);
+            }
+        }
     }
 }

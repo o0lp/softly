@@ -8,6 +8,8 @@ This guide expands on the [README quick start](../README.md) with practical guid
 - [Assertions](assertions.md) — fluent and explicit APIs, assertion semantics, and common workflows.
 - [Framework adapters](framework-adapters.md) — MSTest, NUnit, xUnit v2, xUnit v3, and custom integrations.
 - [Logging and diagnostics](logging.md) — output options, report files, hooks, and sensitive data handling.
+- [Moving from other assertion libraries](migration.md) — equivalents for MSTest, NUnit, xUnit, FluentAssertions, AwesomeAssertions and Shouldly.
+- [Troubleshooting](troubleshooting.md) — tests that pass when they should fail, missing output and missing locations.
 - [API reference map](api-reference.md) — public factories, interfaces, logging types, and links to their XML-documented declarations.
 
 ## Supported platforms

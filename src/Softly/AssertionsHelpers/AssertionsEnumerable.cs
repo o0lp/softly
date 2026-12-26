@@ -6,6 +6,7 @@ namespace Softly.AssertionsHelpers;
 /// <typeparam name="T">The element type.</typeparam>
 public sealed class AssertionsEnumerable<T>(IEnumerable<T>? actual, BaseLog logging, bool failHard = false, AssertionOptions? assertionOptions = null) : IAssertionsEnumerable<T>
 {
+    private const int MaxDifferences = 10;
     private readonly IEnumerable<T>? _actual = actual;
     private readonly AssertionOptions? _assertionOptions = assertionOptions;
 
@@ -13,16 +14,28 @@ public sealed class AssertionsEnumerable<T>(IEnumerable<T>? actual, BaseLog logg
     public BaseLog Logging { get; } = logging;
 
     /// <inheritdoc/>
-    public void IsNull(string? message = null) => Record(_actual is null, message, "Sequence was expected to be null.",
-        FormatDetails("IsNull", "<null>", FormatSequence(_actual?.ToArray())));
+    public void IsNull(string? message = null)
+    {
+        var items = _actual?.ToArray();
+        Record(items is null, message, "Sequence was expected to be null.",
+            FormatDetails("IsNull", "<null>", FormatSequence(items)));
+    }
 
     /// <inheritdoc/>
-    public void IsEmpty(string? message = null) => Record(_actual is not null && !_actual.Any(), message, "Sequence was expected to be empty.",
-        FormatDetails("IsEmpty", "[]", FormatSequence(_actual?.ToArray())));
+    public void IsEmpty(string? message = null)
+    {
+        var items = _actual?.ToArray();
+        Record(items is { Length: 0 }, message, "Sequence was expected to be empty.",
+            FormatDetails("IsEmpty", "[]", FormatSequence(items)));
+    }
 
     /// <inheritdoc/>
-    public void IsNotEmpty(string? message = null) => Record(_actual is not null && _actual.Any(), message, "Sequence was expected to contain at least one element.",
-        FormatDetails("IsNotEmpty", "at least one element", FormatSequence(_actual?.ToArray())));
+    public void IsNotEmpty(string? message = null)
+    {
+        var items = _actual?.ToArray();
+        Record(items is { Length: > 0 }, message, "Sequence was expected to contain at least one element.",
+            FormatDetails("IsNotEmpty", "at least one element", FormatSequence(items)));
+    }
 
     /// <inheritdoc/>
     public void HasCount(int expectedCount, string? message = null)
@@ -37,17 +50,19 @@ public sealed class AssertionsEnumerable<T>(IEnumerable<T>? actual, BaseLog logg
     /// <inheritdoc/>
     public void Contains(T expected, string? message = null, IEqualityComparer<T>? comparer = null)
     {
-        var matches = _actual is not null && _actual.Contains(expected, comparer ?? EqualityComparer<T>.Default);
+        var items = _actual?.ToArray();
+        var matches = items is not null && items.Contains(expected, comparer ?? EqualityComparer<T>.Default);
         Record(matches, message, $"Sequence was expected to contain '{expected}'.",
-            FormatDetails("Contains", $"contains '{expected}'", FormatSequence(_actual?.ToArray())));
+            FormatDetails("Contains", $"contains '{expected}'", FormatSequence(items)));
     }
 
     /// <inheritdoc/>
     public void DoesNotContain(T expected, string? message = null, IEqualityComparer<T>? comparer = null)
     {
-        var matches = _actual is not null && !_actual.Contains(expected, comparer ?? EqualityComparer<T>.Default);
+        var items = _actual?.ToArray();
+        var matches = items is not null && !items.Contains(expected, comparer ?? EqualityComparer<T>.Default);
         Record(matches, message, $"Sequence was not expected to contain '{expected}'.",
-            FormatDetails("DoesNotContain", $"does not contain '{expected}'", FormatSequence(_actual?.ToArray())));
+            FormatDetails("DoesNotContain", $"does not contain '{expected}'", FormatSequence(items)));
     }
 
     /// <inheritdoc/>
@@ -64,9 +79,13 @@ public sealed class AssertionsEnumerable<T>(IEnumerable<T>? actual, BaseLog logg
             .AppendLine("Assertion: Sequence equality")
             .AppendLine(CultureInfo.InvariantCulture, $"Order-sensitive: {!ignoreOrder}")
             .AppendLine(CultureInfo.InvariantCulture, $"Expected: {FormatSequence(expectedItems)}")
-            .AppendLine(CultureInfo.InvariantCulture, $"Actual: {FormatSequence(actualItems)}")
-            .ToString();
-        Record(matches, message, "Sequences were not equal.", details);
+            .AppendLine(CultureInfo.InvariantCulture, $"Actual: {FormatSequence(actualItems)}");
+        if (!matches && actualItems is not null)
+        {
+            AppendDifferences(details, actualItems, expectedItems, ignoreOrder, equalityComparer);
+        }
+
+        Record(matches, message, "Sequences were not equal.", details.ToString());
     }
 
     /// <inheritdoc/>
@@ -88,8 +107,12 @@ public sealed class AssertionsEnumerable<T>(IEnumerable<T>? actual, BaseLog logg
     }
 
     /// <inheritdoc/>
-    public void IsNotNull(string? message = null) => Record(_actual is not null, message, "Sequence was expected not to be null.",
-        FormatDetails("IsNotNull", "not null", FormatSequence(_actual?.ToArray())));
+    public void IsNotNull(string? message = null)
+    {
+        var items = _actual?.ToArray();
+        Record(items is not null, message, "Sequence was expected not to be null.",
+            FormatDetails("IsNotNull", "not null", FormatSequence(items)));
+    }
 
     /// <inheritdoc/>
     public void ContainsAll(IEnumerable<T> expected, string? message = null, IEqualityComparer<T>? comparer = null)
@@ -114,12 +137,20 @@ public sealed class AssertionsEnumerable<T>(IEnumerable<T>? actual, BaseLog logg
     }
 
     /// <inheritdoc/>
-    public void IsInOrder(string? message = null, IComparer<T>? comparer = null) => Record(IsSorted(_actual?.ToArray(), comparer, 1), message,
-        "Sequence was not sorted in ascending order.", FormatDetails("IsInOrder", "ascending order", FormatSequence(_actual?.ToArray())));
+    public void IsInOrder(string? message = null, IComparer<T>? comparer = null)
+    {
+        var items = _actual?.ToArray();
+        Record(IsSorted(items, comparer, 1), message, "Sequence was not sorted in ascending order.",
+            FormatDetails("IsInOrder", "ascending order", FormatSequence(items)));
+    }
 
     /// <inheritdoc/>
-    public void IsInDescendingOrder(string? message = null, IComparer<T>? comparer = null) => Record(IsSorted(_actual?.ToArray(), comparer, -1), message,
-        "Sequence was not sorted in descending order.", FormatDetails("IsInDescendingOrder", "descending order", FormatSequence(_actual?.ToArray())));
+    public void IsInDescendingOrder(string? message = null, IComparer<T>? comparer = null)
+    {
+        var items = _actual?.ToArray();
+        Record(IsSorted(items, comparer, -1), message, "Sequence was not sorted in descending order.",
+            FormatDetails("IsInDescendingOrder", "descending order", FormatSequence(items)));
+    }
 
     /// <inheritdoc/>
     public void NoneSatisfy(Func<T, bool> predicate, string? message = null)
@@ -128,6 +159,60 @@ public sealed class AssertionsEnumerable<T>(IEnumerable<T>? actual, BaseLog logg
         var items = _actual?.ToArray();
         Record(items is not null && !items.Any(predicate), message, "At least one sequence element satisfied the predicate.",
             FormatDetails("NoneSatisfy", "no element satisfies the predicate", FormatSequence(items)));
+    }
+
+    private static void AppendDifferences(StringBuilder details, T[] actual, T[] expected, bool ignoreOrder, IEqualityComparer<T> comparer)
+    {
+        details.AppendLine("Differences:");
+        var differences = ignoreOrder ? DescribeUnmatched(actual, expected, comparer) : DescribePositions(actual, expected, comparer);
+        var count = 0;
+        foreach (var difference in differences)
+        {
+            if (++count > MaxDifferences)
+            {
+                details.AppendLine("... more differences not shown");
+                return;
+            }
+
+            details.AppendLine(difference);
+        }
+    }
+
+    private static IEnumerable<string> DescribePositions(T[] actual, T[] expected, IEqualityComparer<T> comparer)
+    {
+        for (var index = 0; index < Math.Max(actual.Length, expected.Length); index++)
+        {
+            if (index >= actual.Length)
+            {
+                yield return $"[{index}]: expected {ValueFormatter.FormatDetailed(expected[index])}, actual <missing>";
+            } else if (index >= expected.Length)
+            {
+                yield return $"[{index}]: expected <missing>, actual {ValueFormatter.FormatDetailed(actual[index])}";
+            } else if (!comparer.Equals(actual[index], expected[index]))
+            {
+                yield return $"[{index}]: expected {ValueFormatter.FormatDetailed(expected[index])}, actual {ValueFormatter.FormatDetailed(actual[index])}";
+            }
+        }
+    }
+
+    private static IEnumerable<string> DescribeUnmatched(T[] actual, T[] expected, IEqualityComparer<T> comparer)
+    {
+        var missing = new List<T>(expected);
+        var unexpected = new List<T>();
+        foreach (var item in actual)
+        {
+            var index = missing.FindIndex(candidate => comparer.Equals(item, candidate));
+            if (index < 0)
+            {
+                unexpected.Add(item);
+            } else
+            {
+                missing.RemoveAt(index);
+            }
+        }
+
+        return missing.Select(item => $"missing {ValueFormatter.FormatDetailed(item)}")
+            .Concat(unexpected.Select(item => $"unexpected {ValueFormatter.FormatDetailed(item)}"));
     }
 
     private static bool IsSorted(T[]? items, IComparer<T>? comparer, int direction)
@@ -148,6 +233,7 @@ public sealed class AssertionsEnumerable<T>(IEnumerable<T>? actual, BaseLog logg
 
         return true;
     }
+
     private static bool HaveSameElements(T[] actual, T[] expected, IEqualityComparer<T> comparer)
     {
         if (actual.Length != expected.Length)
@@ -196,37 +282,10 @@ public sealed class AssertionsEnumerable<T>(IEnumerable<T>? actual, BaseLog logg
                 output.Append(", ");
             }
 
-            output.Append(FormatItem(items[index]));
+            output.Append(AssertionRecorder.Format(items[index]));
         }
 
         return output.Append(']').ToString();
-    }
-
-    private static string FormatItem(T item)
-    {
-        if (item is null)
-        {
-            return "<null>";
-        }
-
-        var value = (object)item;
-        if (value is string text)
-        {
-            return SoftlyJson.Serialize(text, NullValueHandling.Include, Formatting.None);
-        }
-
-        if (value is Enum enumValue)
-        {
-            return enumValue.ToString();
-        }
-
-        if (value is IFormattable formattable &&
-            (value.GetType().IsPrimitive || value is decimal or DateTime or DateTimeOffset or Guid or TimeSpan))
-        {
-            return formattable.ToString(null, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty;
-        }
-
-        return $"<{value.GetType().Name}>";
     }
 
     private static string FormatDetails(string assertion, string expected, string actual) => new StringBuilder()

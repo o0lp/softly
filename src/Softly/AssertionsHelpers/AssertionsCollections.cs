@@ -29,6 +29,13 @@ public class AssertionsCollections(List<List<string>> actual, BaseLog logging, b
     public void Equals(List<List<string>> expected, string? message = null)
     {
         Expected = expected;
+        if (Actual is null)
+        {
+            AssertionRecorder.Record(Logging, failHard, _assertionOptions, expected is null, message, "String collection was null.", "Nested collection equality",
+                expected is null ? "<null>" : expected.GetJsonFromObject(formatting: Formatting.None), "<null>");
+            return;
+        }
+
         AreEqual(message);
     }
 

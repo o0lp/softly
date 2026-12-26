@@ -3,7 +3,7 @@ namespace Softly.AssertionsHelpers;
 /// <summary>Shared pass/fail recording for assertion classes.</summary>
 internal static class AssertionRecorder
 {
-    internal static void Record(BaseLog logging, bool failHard, AssertionOptions? options, bool passed, string? message, string failureReason, string assertion, string expected, string actual)
+    internal static void Record(BaseLog logging, bool failHard, AssertionOptions? options, bool passed, string? message, string failureReason, string assertion, string expected, string actual, string? location = null)
     {
         var details = new StringBuilder()
             .AppendLine(CultureInfo.InvariantCulture, $"Assertion: {assertion}")
@@ -16,7 +16,7 @@ internal static class AssertionRecorder
             logging.Pass(message, failureReason, true, details, options);
         } else
         {
-            logging.Fail(message, new ErrorMessage(failureReason), true, failHard, details, options);
+            logging.Fail(message, new ErrorMessage(failureReason), true, failHard, details, options, location);
         }
     }
 
@@ -26,8 +26,7 @@ internal static class AssertionRecorder
         string text => SoftlyJson.Serialize(text, NullValueHandling.Include, Formatting.None),
         Enum enumValue => enumValue.ToString(),
         Uri uri => uri.OriginalString,
-        IFormattable formattable when value.GetType().IsPrimitive || value is decimal or DateTime or DateTimeOffset or Guid or TimeSpan
-            => formattable.ToString(null, CultureInfo.InvariantCulture),
+        IFormattable when ValueFormatter.IsScalar(value) => ValueFormatter.Format(value),
         _ => $"<{value.GetType().Name}>"
     };
 }

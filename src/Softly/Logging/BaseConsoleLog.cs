@@ -38,6 +38,9 @@ public class BaseConsoleLog
     /// <summary>Gets the one-based position of this assertion within its test log.</summary>
     public int? AssertionNumber { get; init; }
 
+    /// <summary>Gets the test source file and line that recorded a failure, or <see langword="null"/> when it is not known.</summary>
+    public string? SourceLocation { get; init; }
+
     /// <summary>
     /// Initializes a new instance of the <see cref="BaseConsoleLog"/> class with default values.
     /// </summary>
@@ -201,6 +204,11 @@ public class BaseConsoleLog
         if (!hasAdditionalInfo)
         {
             output.Append("Reason: ").AppendLine((entry.Error?.FailureReason ?? string.Empty).Trim());
+        }
+
+        if (entry.SourceLocation is not null)
+        {
+            output.Append("Location: ").AppendLine(entry.SourceLocation);
         }
 
         return output.Append(CultureInfo.InvariantCulture, $"Message: {entry.Message}").ToString();

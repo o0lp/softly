@@ -106,7 +106,7 @@ public class BaseLog
             SoftlyLogFiles.Write(this);
         } else
         {
-            Console.WriteLine("Output logs are disabled. ENABLE_OUTPUT_LOGS is false. Ensure ENABLE_OUTPUT_LOGS is set to true in the configuration to enable output logs.");
+            Console.WriteLine("Output logs are disabled. Set SOFTLY_ENABLE_OUTPUT_LOGS to true or pass true to enable output logs.");
         }
     }
 
@@ -121,7 +121,7 @@ public class BaseLog
             await SoftlyLogFiles.WriteAsync(this).ConfigureAwait(false);
         } else
         {
-            Console.WriteLine("Output logs are disabled. ENABLE_OUTPUT_LOGS is false. Ensure ENABLE_OUTPUT_LOGS is set to true in the configuration to enable output logs.");
+            Console.WriteLine("Output logs are disabled. Set SOFTLY_ENABLE_OUTPUT_LOGS to true or pass true to enable output logs.");
         }
     }
 
@@ -336,7 +336,11 @@ public class BaseLog
     /// <param name="failHard">If the failure should be treated as a hard failure.</param>
     /// <param name="assertionDetails">Optional assertion type and expected/actual values.</param>
     /// <param name="assertionOptions">Optional options overriding the active log defaults.</param>
-    public void Fail(string? msg, ErrorMessage error, bool isAssertion, bool failHard, string? assertionDetails, AssertionOptions? assertionOptions = null)
+    public void Fail(string? msg, ErrorMessage error, bool isAssertion, bool failHard, string? assertionDetails, AssertionOptions? assertionOptions = null) =>
+        Fail(msg, error, isAssertion, failHard, assertionDetails, assertionOptions, null);
+
+    /// <summary>Records a failure whose calling line was captured earlier, for example before an asynchronous wait.</summary>
+    internal void Fail(string? msg, ErrorMessage error, bool isAssertion, bool failHard, string? assertionDetails, AssertionOptions? assertionOptions, string? location)
     {
         Guard.ThrowIfNull(error);
         msg ??= string.Empty;
@@ -348,9 +352,11 @@ public class BaseLog
             error = new ErrorMessage(LogSanitizer.Apply(error.FailureReason.TrimStart('\r', '\n'), options, Warning)!, error.StackTrace);
         }
 
+        location = options.IncludeSourceLocation ? location ?? SourceLocator.FindCaller() : null;
+
         BaseConsoleLog CreateEntry(int? assertionNumber) => assertionDetails is null
-            ? new BaseConsoleLog(msg, LogLevel.Fail, error, isAssertion) { AssertionNumber = assertionNumber }
-            : new BaseConsoleLog(msg, LogLevel.Fail, error, isAssertion, assertionDetails) { AssertionNumber = assertionNumber };
+            ? new BaseConsoleLog(msg, LogLevel.Fail, error, isAssertion) { AssertionNumber = assertionNumber, SourceLocation = location }
+            : new BaseConsoleLog(msg, LogLevel.Fail, error, isAssertion, assertionDetails) { AssertionNumber = assertionNumber, SourceLocation = location };
 
         var line = isAssertion
             ? RecordAssertion(CreateEntry, BaseConsoleLog.FormatFailure)
@@ -376,7 +382,7 @@ public class BaseLog
     {
         try
         {
-            hook(new AssertionFailure(line.AssertionNumber, line.Message, error.FailureReason, details, this));
+            hook(new AssertionFailure(line.AssertionNumber, line.Message, error.FailureReason, details, this) { SourceLocation = line.SourceLocation });
         } catch (Exception exception)
         {
             Warning($"The OnFailure hook threw {exception.GetType().Name}: {exception.Message}");

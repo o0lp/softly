@@ -21,7 +21,24 @@ order.Items.HasCount(3, "line items");
 "ready".StartsWithText("re", "status text");
 ```
 
-If the first line fails, the other three still run, and the test reports all failures together.
+If the first line fails, the other three still run, and the test reports all failures together, each with the line that made it:
+
+```text
+2 soft assertion(s) failed.
+
+[FAIL]
+Assertion #1: Equals
+Expected: OK
+Actual: InternalServerError
+Location: /src/OrderTests.cs:line 21
+Message: response.StatusCode
+[FAIL]
+Assertion #3: HasCount
+Expected: 3
+Actual: 2
+Location: /src/OrderTests.cs:line 23
+Message: line items
+```
 
 ## Packages
 
@@ -45,16 +62,27 @@ On .NET 7+ the numeric assertions (`IsGreaterThan`, `IsInRange`, `IsCloseTo` and
 
 ## Documentation
 
-The [Softly documentation guide](docs/index.md) covers the assertion API, framework adapters, logging, and diagnostics in more detail than this quick start.
+- [Getting started](https://github.com/o0lp/Softly/blob/main/docs/getting-started.md)
+- [Assertions](https://github.com/o0lp/Softly/blob/main/docs/assertions.md)
+- [Framework adapters](https://github.com/o0lp/Softly/blob/main/docs/framework-adapters.md)
+- [Logging and diagnostics](https://github.com/o0lp/Softly/blob/main/docs/logging.md)
+- [Moving from other assertion libraries](https://github.com/o0lp/Softly/blob/main/docs/migration.md)
+- [Troubleshooting](https://github.com/o0lp/Softly/blob/main/docs/troubleshooting.md)
+- [API reference map](https://github.com/o0lp/Softly/blob/main/docs/api-reference.md)
 
 ## Why Softly
 
-| | Softly | Typical hard-fail `Assert` | Assertion-library scopes |
+Test frameworks and assertion libraries can also collect failures, but only inside a block you open for it. Softly collects them for the whole test, and logs passing checks too.
+
+| | Collects failures | Works in | Log of every check |
 |---|---|---|---|
-| Records every failure in one run | Yes, by default | No, stops at the first | Opt-in (`using` scope / `Assert.Multiple`) |
-| Copy-paste bug report log | Built in (console + txt files) | No | Limited |
-| Reads as a sentence | `order.Total.IsEqualTo(10, "order total")` | `Assert.AreEqual(10, order.Total)` | Yes |
-| Secret masking in logs | Built in | No | No |
+| **Softly** | Whole test, by default | MSTest, NUnit, xUnit v2 and v3, or your own runner | Console, txt or JSON, with common secrets masked |
+| Plain `Assert` | No, stops at the first | Its own framework | No |
+| MSTest `Assert.Scope()` | Inside a `using` block; [experimental](https://learn.microsoft.com/dotnet/core/testing/unit-testing-mstest-writing-tests-assertions) | MSTest | No |
+| NUnit and xUnit `Assert.Multiple` | Inside the block | Its own framework | No |
+| FluentAssertions and AwesomeAssertions `AssertionScope` | Inside a `using` block | Any framework | No |
+
+Softly is not the best fit when you want one hard assertion per test, or need the very large assertion catalog of FluentAssertions.
 
 ## Quick start
 
@@ -140,7 +168,8 @@ Assert.AreEqual(0, summary.Failed, $"{summary.Failed} soft assertion(s) failed."
 ## Writing assertions
 
 - Import `Softly.Extensions` for natural extension methods. Value assertions return the original value, so expectations chain against the same actual value.
-- The `message` argument is optional. When omitted it defaults to the source text of the value under test (for example `response.StatusCode`).
+- **Pass a message to `IsEmpty` and `IsNullOrEmpty`.** `items.IsEmpty()` and `text.IsNullOrEmpty()` without arguments call older helpers that return a `bool` and check nothing. Write `items.IsEmpty("cart")`, or `items.HasCount(0)`.
+- The `message` argument is optional everywhere else. When omitted it defaults to the source text of the value under test (for example `response.StatusCode`).
 - Extensions delegate to the `Verify` factories, which remain available when you need an assertion object, an explicit logger or fail-hard behavior.
 - Failed assertions are recorded and execution continues by default.
 
@@ -149,11 +178,12 @@ Assert.AreEqual(0, summary.Failed, $"{summary.Failed} soft assertion(s) failed."
 The framework-independent API covers strings, objects, integer and generic numeric values, sequences, `DateTime`/`DateTimeOffset`, enums, exceptions (sync and async) and HTTP status codes. `AllSatisfy` follows standard universal-quantification semantics, so an empty sequence passes.
 
 - **Strings, numbers, objects:** comparisons, inclusive ranges, tolerance (`IsCloseTo`), null, type and reference-identity checks.
+- **JSON text:** `body.IsJsonEquivalentTo(expectedJson, ignoreMembers: ["id"])` compares content and ignores whitespace and property order.
 - **HTTP status:** `IsOk`, `IsCreated`, `IsNoContent`, `IsBadRequest`, `IsUnauthorized`, `IsForbidden`, `IsNotFound`, plus class and range checks.
 - **Sequences:** `HasCount`, `IsEmpty`, `ContainsValue`, `ContainsAll`, `HasNoDuplicates`, `IsInOrder`, `IsInDescendingOrder`, `AllSatisfy`, `NoneSatisfy`, and ordered or unordered equality.
-- **Enums:** `DoesNotEqual`, `HasFlag`, `IsOneOf`, `IsDefined`.
-- **Dictionaries:** `Assertions.VerifyDictionary(map)` with `ContainsKey`, `DoesNotContainKey`, `ContainsValue`, `HasValue`, `ContainsAll`, `HasCount`, `IsEmpty`, `IsNull`.
-- **`Guid`, `TimeSpan`, `Uri`:** `Assertions.Verify(...)` overloads, including `IsCloseTo`/`IsInRange` for durations and `HasScheme`/`HasHost`/`HasPath`/`HasQueryParameter` for URLs.
+- **Enums:** `DoesNotEqual`, `HasFlag`, `IsOneOf`, `IsDefined`. The fluent `IsOneOf` works for any value.
+- **Dictionaries:** `HasKey`, `DoesNotHaveKey` and `HasEntry`, or `Assertions.VerifyDictionary(map)` with `ContainsKey`, `DoesNotContainKey`, `ContainsValue`, `HasValue`, `ContainsAll`, `HasCount`, `IsEmpty`, `IsNull`.
+- **`Guid`, `TimeSpan`, `Uri`:** fluent checks and `Assertions.Verify(...)` overloads, including `IsCloseTo`/`IsInRange` for durations and `HasScheme`/`HasHost`/`HasPath`/`HasQueryParameter` for URLs.
 - **`HttpResponseMessage`:** `HasStatus`, `IsSuccess`, `HasHeader`, `HasHeaderValue`, `HasContentType`, `ContentContainsAsync`.
 - **Exceptions:** `Throws`, `ThrowsAsync`, `DoesNotThrow`, `DoesNotThrowAsync`, `ThrowsWithMessage`, `ThrowsWithMessageAsync`. Extension forms return the caught exception on success.
 - **Structural comparison:** `Verify(obj).IsEquivalentTo(expected, "message", ignoreMembers: ["Id", "CreatedAt"])` ignores volatile members at any depth.
@@ -163,7 +193,7 @@ The framework-independent API covers strings, objects, integer and generic numer
 - **Polling:** `await Assertions.EventuallyAsync(() => api.IsReady(), TimeSpan.FromSeconds(30), "service becomes ready")` retries until true or the timeout, then records one pass or fail with the attempt count.
 - **Step blocks:** `Assertions.Soft(() => { ... }, "checkout step")` (and `SoftAsync`) records every failure and unexpected exception inside the block, then fails once at the end so later steps do not run on a bad state.
 - **Assumptions:** `SoftlyAssume.That(condition, "reason")` in `Softly.MSTest` and `Softly.NUnit` ends the test as inconclusive instead of failed. xUnit v2 has no runtime skip, so it is not offered there.
-- **Failure hooks:** attach screenshots, response bodies or traces after each failed assertion. Exceptions from the hook are logged as warnings.
+- **Failure hooks:** attach screenshots, response bodies or traces after each failed assertion. The MSTest and NUnit adapters attach files registered with `AddResultFilePath` to the test result. Exceptions from the hook are logged as warnings.
 
 ```csharp
 new AssertionOptions
@@ -182,7 +212,7 @@ Log files are off by default. Enable them with `SOFTLY_ENABLE_OUTPUT_LOGS=true` 
 
 - Set `SOFTLY_LOG_DIRECTORY` or `SoftlyLogFiles.Directory` to change the folder.
 - The MSTest and NUnit adapters attach the file to the test result; upload that folder to your reporting site.
-- `log.ToReport()` returns the same text in memory, and `SoftlyLogFiles.Formatter` accepts a custom `ILogFormatter` for other formats.
+- `log.ToReport()` returns the same text in memory, and `SoftlyLogFiles.Formatter` accepts another `ILogFormatter`. Use the built-in `JsonLogFormatter` for dashboards and scripts, or write your own.
 - An assertion made through an explicit `BaseLog` is recorded on that log, using its options and numbering, and is mirrored into the active test scope so it still fails the test.
 - Console output uses the active `Console.Out`, so test-runner capture and redirection keep working.
 
@@ -196,6 +226,7 @@ using var scope = TestLogs.BeginScope(output,
 ```
 
 - `LogPassingAssertions = false` suppresses passing output entirely; pass entries and numbering are still retained.
+- `IncludeSourceLocation = false` leaves the file and line out of failures.
 - `FailHard` throws immediately on an assertion failure.
 - `IgnoreCase` sets the default for string comparisons. An explicit `ignoreCase` argument takes precedence.
 - With MSTest `SoftlyMSTest`, override `AssertionLogOptions` to apply options to every test.
@@ -209,7 +240,7 @@ Assertions.Verify(42, options: new AssertionOptions { LogPassingAssertions = fal
 
 ## Protecting sensitive data in logs
 
-Logs are designed to be pasted into bug reports, so Softly masks `password`, `passwd`, `pwd`, `pw`, `client_secret`, `secret`, `token`, `access_token`, `refresh_token`, `api_key` and `apikey` values in URL query strings and JSON properties by default. Add your own rules or cap output size with `AssertionOptions`:
+Logs are designed to be pasted into bug reports, so Softly masks the values of names such as `password`, `secret`, `token`, `accessToken`, `client_secret` and `api_key` in URL query strings, connection strings and JSON, and the credentials in `Authorization` headers and bearer tokens, by default. Add your own rules or cap output size with `AssertionOptions`:
 
 ```csharp
 new AssertionOptions
@@ -222,7 +253,7 @@ new AssertionOptions
 
 ## Support, versioning and sponsorship
 
-- Versioning follows [SemVer](https://semver.org). Breaking changes only happen in major versions once 1.0 ships. Each release is recorded in the [changelog](https://github.com/o0lp/Softly/blob/main/changelog.md).
+- Versioning follows [SemVer](https://semver.org). Breaking changes only happen in major versions, and every build is checked against the last published packages. The wording of failure text and logs can improve in any version, so do not parse it; use `JsonLogFormatter` instead. Each release is recorded in the [changelog](https://github.com/o0lp/Softly/blob/main/changelog.md).
 - The latest minor version receives fixes. Report security issues through the [security policy](https://github.com/o0lp/Softly/blob/main/SECURITY.md).
 - Softly is free and MIT licensed. If your team relies on it, please consider [sponsoring the project](https://github.com/sponsors/o0lp). Company sponsors help fund maintenance, faster issue response and new adapters. One-off support is also welcome through [Buy Me a Coffee](https://buymeacoffee.com/greggismonb).
 - See [CONTRIBUTING](https://github.com/o0lp/Softly/blob/main/CONTRIBUTING.md) to get involved. Third-party license information is in the [notices](https://github.com/o0lp/Softly/blob/main/THIRD-PARTY-NOTICES.md).

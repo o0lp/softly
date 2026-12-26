@@ -9,6 +9,13 @@ Thanks for helping improve Softly.
 
 CI also packs the five packages into a local feed and runs `tests/PackageConsumer` against the installed packages on .NET 8 and, on Windows, a .NET Framework 4.8-targeted executable on the runner's installed runtime. The smoke consumer checks assertion aggregation and the adapter cleanup paths; it is not a substitute for running tests inside every supported test runner.
 
+## Compatibility
+Consumers must be able to update without changing code.
+- Do not remove or change public members, and do not add members to public interfaces. Add extension methods instead.
+- Do not add optional parameters to existing methods; that breaks compiled consumers.
+- Check that a new fluent overload does not make an existing call ambiguous or change which method it picks.
+- `dotnet pack` compares the packages with `PackageValidationBaselineVersion`, the last published version.
+
 ## Pull requests
 - Branch from `main` and keep each PR focused.
 - Add focused tests for new and changed behaviour (assertion semantics, including empty/unequal collections, string comparison direction/case/null behaviour, and structural equality).
@@ -17,9 +24,10 @@ CI also packs the five packages into a local feed and runs `tests/PackageConsume
 - CI (build, tests, coverage, pack, dependency audit, CodeQL) must be green before merge.
 
 ## Releasing (maintainers)
-1. Update `<Version>` in `Directory.Build.props` and `changelog.md`.
+1. Set `<Version>` in `Directory.Build.props`, and put the version and date in `changelog.md`.
 2. Merge to `main`, then push a tag `vX.Y.Z` matching that version.
 3. Approve the `nuget` environment deployment; the workflow publishes the packages, attests provenance and attaches SBOMs to the GitHub release.
+4. When the packages are on nuget.org, set `PackageValidationBaselineVersion` to that version.
 
 ## Conduct
 Participation is governed by the [Code of Conduct](CODE_OF_CONDUCT.md).
