@@ -56,6 +56,8 @@ public sealed class OrderTests : SoftlyNUnitTest
 
 If you use your own base class, call `SoftlyNUnitLifecycle.Initialize()` and `SoftlyNUnitLifecycle.Cleanup()` from its hooks. `SoftlyAssume.That(condition, message)` marks an unmet assumption inconclusive.
 
+When a test also throws or fails an `Assert` after a soft failure, NUnit reports both: the exception first, then the soft failures under `TearDown`.
+
 ## xUnit v2
 
 Pass xUnit's `ITestOutputHelper` to the base class:

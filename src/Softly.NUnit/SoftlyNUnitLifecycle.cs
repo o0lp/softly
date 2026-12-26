@@ -1,3 +1,4 @@
+using NUnit.Framework.Interfaces;
 using Softly.Exceptions;
 using Softly.Logging;
 using System.Text;
@@ -8,6 +9,9 @@ namespace Softly.NUnit;
 public static class SoftlyNUnitLifecycle
 {
     private static readonly AsyncLocal<TestLogScope?> CurrentScope = new();
+
+    // NUnit 5 replaces the failure of the test body with an AssertionException from teardown, but keeps both for any other exception.
+    private static bool TestAlreadyFailed => TestContext.CurrentContext.Result.Outcome.Status == TestStatus.Failed;
 
     /// <summary>Starts an isolated Softly log and routes assertion output to the NUnit test output.</summary>
     /// <param name="assertionOptions">Optional pass-output defaults for this test.</param>
@@ -59,7 +63,7 @@ public static class SoftlyNUnitLifecycle
             try
             {
                 scope.Log.ThrowIfFailed();
-            } catch (SoftlyException exception)
+            } catch (SoftlyException exception) when (!TestAlreadyFailed)
             {
                 // Assert.Fail would also record the message on the test result, so NUnit would print every failure twice.
                 throw new AssertionException(exception.Message);
