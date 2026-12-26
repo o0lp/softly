@@ -54,7 +54,8 @@ jobs:
         run: |
           $feed = Join-Path $env:RUNNER_TEMP "softly-consumer-feed"
           $cache = Join-Path $env:RUNNER_TEMP "softly-consumer-cache"
-          dotnet pack Softly.slnx -c Release -p:Version=1.0.0-readiness.1 -o $feed
+          # Always above the published baseline, which package validation requires. PackageConsumer.csproj uses the same version.
+          dotnet pack Softly.slnx -c Release -p:Version=999.0.0-ci.1 -o $feed
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet restore tests/PackageConsumer/PackageConsumer.csproj "-p:RestoreAdditionalProjectSources=$feed" --packages $cache
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
