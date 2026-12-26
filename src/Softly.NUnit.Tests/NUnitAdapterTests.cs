@@ -39,6 +39,32 @@ public sealed class NUnitLifecycleTests
     }
 
     [Test]
+    public void CleanupKeepsTheFailureOfTheTestBody()
+    {
+        Exception? thrown = null;
+        using (new global::NUnit.Framework.Internal.TestExecutionContext.IsolatedContext())
+        {
+            SoftlyNUnitLifecycle.Initialize();
+            "a".IsEqualTo("b", "soft failure");
+            CurrentResult.RecordException(new InvalidOperationException("hard failure"));
+            // Assert.Catch would run the cleanup with a result of its own, which has not failed.
+            try
+            {
+                SoftlyNUnitLifecycle.Cleanup();
+            } catch (Exception exception)
+            {
+                thrown = exception;
+                CurrentResult.RecordTearDownException(exception);
+            }
+
+            Assert.That(CurrentResult.Message, Does.Contain("hard failure").And.Contain("soft failure"));
+        }
+
+        // NUnit 5 drops the earlier failure when teardown throws an AssertionException.
+        Assert.That(thrown, Is.TypeOf<SoftlyException>());
+    }
+
+    [Test]
     public void InitializingTwiceIsRejectedAndCleanupWithoutInitializeIsIgnored()
     {
         SoftlyNUnitLifecycle.Initialize();
