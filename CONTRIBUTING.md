@@ -28,6 +28,7 @@ Consumers must be able to update without changing code.
 2. Merge to `main`, then push a tag `vX.Y.Z` matching that version.
 3. Approve the `nuget` environment deployment; the workflow publishes the packages, attests provenance and attaches SBOMs to the GitHub release.
 4. When the packages are on nuget.org, set `PackageValidationBaselineVersion` to that version.
+5. Update the website for the new version, as described in [Keep the sites in step](https://github.com/o0lp/o0lp-site/blob/main/docs/keeping-in-step.md).
 
 ## Conduct
 Participation is governed by the [Code of Conduct](CODE_OF_CONDUCT.md).
