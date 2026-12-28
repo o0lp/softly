@@ -28,7 +28,7 @@ Consumers must be able to update without changing code.
 ## Releasing (maintainers)
 1. Set `<Version>` in `Directory.Build.props`, and put the version and date in `changelog.md`.
 2. Merge to `main`, then push a tag `vX.Y.Z` matching that version.
-3. Approve the `nuget` environment deployment; the workflow publishes the packages, attests provenance and attaches SBOMs to the GitHub release.
+3. The workflow tests, packs, uses the finished packages in `tests/PackageConsumer`, and stops when a dependency of a package is vulnerable or deprecated. Approve the `nuget` environment deployment; the workflow then publishes the packages, attests provenance and attaches SBOMs to the GitHub release.
 4. When the packages are on nuget.org, set `PackageValidationBaselineVersion` to that version.
 5. Update the website for the new version, as described in [Keep the sites in step](https://github.com/o0lp/o0lp-site/blob/main/docs/keeping-in-step.md).
 
