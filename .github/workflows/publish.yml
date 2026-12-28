@@ -36,6 +36,23 @@ jobs:
       - run: dotnet build Softly.slnx -c Release
       - run: dotnet test Softly.slnx -c Release --no-build
       - run: dotnet pack Softly.slnx -c Release --no-build -o artifacts
+      - name: Use the packages of this release
+        shell: bash
+        run: |
+          project=tests/PackageConsumer/PackageConsumer.csproj
+          version="-p:SoftlyPackageVersion=${GITHUB_REF_NAME#v}"
+          dotnet restore "$project" "$version" "-p:RestoreAdditionalProjectSources=$PWD/artifacts" --packages "$RUNNER_TEMP/consumer-cache"
+          dotnet run --project "$project" -c Release -f net8.0 --no-restore "$version"
+      - name: Audit shipped dependencies
+        shell: bash
+        run: |
+          for project in src/Softly src/Softly.MSTest src/Softly.NUnit src/Softly.XUnit src/Softly.XUnit.V3; do
+            for kind in vulnerable deprecated; do
+              result=$(dotnet list "$project" package --"$kind" --include-transitive 2>&1) || { echo "$result"; exit 1; }
+              echo "$result"
+              if echo "$result" | grep -qE "has the following $kind|^error|Options '"; then exit 1; fi
+            done
+          done
       - uses: actions/upload-artifact@v7
         with:
           name: packages
@@ -66,7 +83,7 @@ jobs:
       - name: Generate SBOMs (CycloneDX)
         shell: bash
         run: |
-          dotnet tool install --global CycloneDX
+          dotnet tool install --global CycloneDX --version 6.3.2
           mkdir sbom
           for p in Softly Softly.MSTest Softly.NUnit Softly.XUnit Softly.XUnit.V3; do
             dotnet-CycloneDX "src/$p/$p.csproj" -o sbom -fn "$p.sbom.json" -F Json
