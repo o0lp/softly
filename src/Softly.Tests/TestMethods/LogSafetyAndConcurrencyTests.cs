@@ -47,6 +47,27 @@ public sealed class LogSafetyAndConcurrencyTests
 
     [TestMethod]
     [TestCategory(TestTrait.Positive)]
+    [DataRow("Cookie: id=LEAK")]
+    [DataRow("< Set-Cookie: id=LEAK; Path=/")]
+    [DataRow("X-Api-Key: LEAK")]
+    [DataRow("Password='LEAK'; Server=db")]
+    [DataRow("Password=\"LEAK LEAK\"; Server=db")]
+    [DataRow("{\"cookies\":[\"id=LEAK\"]}")]
+    public void ASecretIsMaskedAfterTheLabelOfAValue(string value)
+    {
+        var output = Output(_ => Assertions.Verify(value).Equals("something else", "text"));
+
+        Assert.DoesNotContain("LEAK", output);
+        Assert.Contains("***", output);
+    }
+
+    [TestMethod]
+    [TestCategory(TestTrait.Positive)]
+    public void ProseAboutSecretsStaysReadable() =>
+        Assert.Contains("Cookies are on, and the password is short.", Output(_ => TestLogs.Log.Step("Cookies are on, and the password is short.")));
+
+    [TestMethod]
+    [TestCategory(TestTrait.Positive)]
     public void RedactionCanBeDisabledAndCustomised()
     {
         var plain = Output(_ => Assertions.Verify("password=hunter2").Equals("x", "plain"),

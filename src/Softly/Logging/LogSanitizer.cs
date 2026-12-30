@@ -3,14 +3,14 @@ namespace Softly.Logging;
 internal static class LogSanitizer
 {
     private const string SensitiveNames = "password|passwd|pwd|pw|client[_-]?secret|secret|token|access[_-]?token|refresh[_-]?token|id[_-]?token|(?:x-)?api[_-]?key";
-    private const string JsonNames = "[\\w-]*(?:password|passwd|pwd|secret|token|api[_-]?key)s?|credentials?|pw|(?:proxy-)?authorization";
+    private const string JsonNames = "[\\w-]*(?:password|passwd|pwd|secret|token|api[_-]?key)s?|credentials?|(?:set-)?cookies?|pw|(?:proxy-)?authorization";
 
     // A list or an object, up to the bracket that closes it. When that is missing, because the text was cut, up to the end.
     private const string Nested = "(?>[\\[{](?>[^\\[\\]{}\"]|\"(?:[^\"\\\\]|\\\\.)*\"|(?<open>[\\[{])|(?<-open>[\\]}]))*(?(open)(?!))[\\]}])|[\\[{][\\s\\S]*$";
     private const RegexOptions Flags = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(5);
 
-    private static readonly Regex QueryParameters = new($"(?<![\\w-])((?:{SensitiveNames})=)[^&\\s\"';,)]*", Flags, Timeout);
+    private static readonly Regex QueryParameters = new($"(?<![\\w-])((?:{SensitiveNames})=)(?:'[^'\\r\\n]+'?|\"[^\"\\r\\n]+\"?|[^&\\s\"';,)]*)", Flags, Timeout);
     private static readonly Regex JsonProperties = new($"(\"(?:{JsonNames})\"\\s*:\\s*)(?:\"(?:[^\"\\\\]|\\\\.)*\"|-?[0-9][0-9.eE+-]*|{Nested})", Flags, Timeout);
 
     // JSON that is itself inside a JSON string, such as a serialized request body.
@@ -18,7 +18,8 @@ internal static class LogSanitizer
     private static readonly Regex EscapedNestedJson = new($"(\\\\\"(?:{JsonNames})\\\\\"\\s*:\\s*)(?:\\[[^\\]]*\\]?|\\{{[^}}]*\\}}?)", Flags, Timeout);
     private static readonly Regex AuthorizationHeaders = new("(\\b(?:proxy-)?authorization\\s*[:=]\\s*(?:basic|bearer|digest|negotiate)\\s+)[^\\r\\n'\"]+", Flags, Timeout);
 
-    private static readonly Regex HeaderLines = new("(^[<>\\s]*(?:(?:set-)?cookie|(?:x-)?api-key)\\s*:\\s*)[^\\r\\n]+", Flags | RegexOptions.Multiline, Timeout);
+    // Anywhere in a line, because a value is often written after a label such as "Actual:".
+    private static readonly Regex HeaderLines = new("(?<![\\w-])((?:(?:set-)?cookie|(?:x-)?api-key)\\s*:\\s*)[^\\r\\n]+", Flags, Timeout);
     private static readonly Regex UrlCredentials = new("(?<=://)[^/\\s:@]+:[^/\\s@]+(?=@)", Flags, Timeout);
 
     // Tokens that are recognizable wherever they are: JSON web tokens and those of GitHub.
