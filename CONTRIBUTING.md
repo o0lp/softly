@@ -19,7 +19,7 @@ Consumers must be able to update without changing code.
 - `dotnet pack` compares the packages with `PackageValidationBaselineVersion`, the last published version.
 
 ## Other languages
-Softly for Python is in [`python/`](python), and for TypeScript in [`typescript/`](typescript). The cases in [`spec/`](spec) keep all languages the same: `SharedSpecTests` runs them here, and `EveryFluentCheckIsListed` fails when you add a fluent check without saying what the other languages do. [spec/README.md](spec/README.md) explains how.
+Softly for Python is in [`python/`](python), for TypeScript in [`typescript/`](typescript), and for Java in [`java/`](java). The cases in [`spec/`](spec) keep all languages the same: `SharedSpecTests` runs them here, and `EveryFluentCheckIsListed` fails when you add a fluent check without saying what the other languages do. [spec/README.md](spec/README.md) explains how.
 
 ## Pull requests
 - Branch from `main` and keep each PR focused.
@@ -38,6 +38,8 @@ Softly for Python is in [`python/`](python), and for TypeScript in [`typescript/
 The Python package has its own version in `python/pyproject.toml`. A tag `python-vX.Y.Z` that matches it starts `python-publish.yml`, which tests the built package and publishes it to PyPI through a trusted publisher and the `pypi` environment.
 
 The TypeScript package has its own version in `typescript/package.json`. A tag `typescript-vX.Y.Z` that matches it starts `typescript-publish.yml`, which tests the packed package and publishes it to npm as `@o0lp/softly` through a trusted publisher and the `npm` environment.
+
+The Java package has its own version in `java/pom.xml`. A tag `java-vX.Y.Z` that matches it starts `java-publish.yml`, which tests the finished package, signs it and sends it to Maven Central as `com.o0lp:softly` through the `maven-central` environment. Somebody then publishes it at <https://central.sonatype.com/publishing/deployments>.
 
 ## Conduct
 Participation is governed by the [Code of Conduct](CODE_OF_CONDUCT.md).

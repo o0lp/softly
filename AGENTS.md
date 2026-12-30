@@ -32,6 +32,12 @@ npm ci
 npm run check && npm test
 ```
 
+After a change in `java/` or `spec/`, in the `java` folder. `mvn spotless:apply` formats the code:
+
+```sh
+mvn spotless:check verify
+```
+
 ## Layout
 
 | Path | Contents |
@@ -43,16 +49,17 @@ npm run check && npm test
 | `docs` | User guides |
 | `python` | Softly for Python, with its own version and README. Not released yet. |
 | `typescript` | Softly for TypeScript and JavaScript, with its own version and README. Not released yet. The files `src/vitest.ts`, `jest.ts`, `node.ts` and `playwright.ts` are the setups of the test runners. |
+| `java` | Softly for Java, with its own version and README. Not released yet. The packages `junit` and `testng` in it are the setups of the test frameworks. The tests in `examples` fail on purpose. |
 | `spec` | The checks and cases that every language must pass |
 
 ## Keeping the languages in sync
 
-Softly exists for C#, Python and TypeScript, and Java follows. A user must get the same checks, the same results, the same masking of secrets and the same report in each. Read [spec/README.md](spec/README.md) before you change behavior in any of them.
+Softly exists for C#, Python, TypeScript and Java. A user must get the same checks, the same results, the same masking of secrets and the same report in each. Read [spec/README.md](spec/README.md) before you change behavior in any of them.
 
 1. **Start in `spec/`.** Add the case for a new check, a changed rule or a bug there first. The tests of every language read it, so they fail until each language does it.
 2. **Change every language in the same pull request.** If one has to wait, put the check in its `notYet` in `spec/checks.json` and add a backlog item. Never leave it out silently.
 3. **A bug in one language is a question for all.** Check the others with the same case, and say in the pull request what you found.
-4. **Follow each language where it differs:** names such as `is_equal_to` in Python and `isEqualTo` in TypeScript, how a value looks, and how a test framework is used. The meaning of a check never differs.
+4. **Follow each language where it differs:** names such as `is_equal_to` in Python and `isEqualTo` in TypeScript and Java, how a value looks, and how a test framework is used. The meaning of a check never differs.
 5. **Never delete or weaken a case** to get a language to pass.
 6. **Documentation too.** Update the README and examples of each language that you changed. In the pull request, list each language with "changed", "nothing needed" or "waits, see backlog".
 7. **A new language** gets its own folder, a runner for all of `spec/`, its part of `spec/checks.json`, a workflow that also runs when `spec/` changes, and a line in this file.

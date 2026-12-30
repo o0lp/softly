@@ -9,7 +9,7 @@ Softly exists for more than one language. The files here are the same for all of
 | [`redaction.json`](redaction.json) | Texts with a secret that must be masked, and texts that must stay readable. | Every language |
 | [`reports.json`](reports.json) | The bug report of a failed test, to the letter. `{date}`, `{place}` and `{system}` stand for the parts that differ. | Every language |
 
-Languages: `csharp` is `src/Softly`, `python` is [`python/`](../python), `typescript` is [`typescript/`](../typescript).
+Languages: `csharp` is `src/Softly`, `python` is [`python/`](../python), `typescript` is [`typescript/`](../typescript), `java` is [`java/`](../java).
 
 ## Changing something
 

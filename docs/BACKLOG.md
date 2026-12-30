@@ -21,7 +21,8 @@ Asked for by the owner on 2026-12-30: the packages for the most used testing lan
 - [ ] **The rest of the C# checks in Python (Python).** `notYet` in `spec/checks.json` has the list: headers and parts of an address, exact exceptions, blank texts and a few classes of HTTP status. Also open: report files, and a base class for `unittest` without pytest. Acceptance criteria: `notYet` is empty, or each check that is left has a reason in `instead`.
 - [ ] **Softly for TypeScript and JavaScript (TypeScript).** On npm as `@o0lp/softly`, the owner's choice on 2026-12-30. Built that day in `typescript/`, with setups for Vitest, Jest, Playwright and `node:test`. Acceptance criteria: it passes every case in `spec/` on Node.js 22 to 26 and on Windows; a failed test of each runner has a report; `npm install @o0lp/softly` works; the website has its guides.
 - [ ] **The rest of the C# checks in TypeScript (TypeScript).** `notYet` in `spec/checks.json` has the list, which is the one of Python. Also open: a setup for Mocha, where a hook that throws ends the whole suite, and the error of the test in the report of Jest. Acceptance criteria: as for Python, and each open setup works or the README says why not.
-- [ ] **Softly for Java (Java).** Acceptance criteria: it passes every case in `spec/`, with JUnit and TestNG.
+- [ ] **Softly for Java (Java).** On Maven Central as `com.o0lp:softly`. Built on 2026-12-30 in `java/`, with setups for JUnit and TestNG. Acceptance criteria: it passes every case in `spec/` on Java 17, 21 and 25 and on Windows; a failed test of each framework has a report; a project gets it from Maven Central; the website has its guides.
+- [ ] **The rest of the C# checks in Java (Java).** `notYet` in `spec/checks.json` has the list, which is the one of Python. Acceptance criteria: as for Python.
 
 ## Suggested order
 
