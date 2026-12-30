@@ -8,14 +8,14 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <Version>1.1.1</Version>
+    <Version>1.2.0</Version>
     <Authors>o0lp</Authors>
     <Copyright>Copyright (c) o0lp</Copyright>
     <PackageReleaseNotes>https://github.com/o0lp/Softly/blob/main/changelog.md</PackageReleaseNotes>
     <PackageIcon>icon.png</PackageIcon>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageProjectUrl>https://github.com/o0lp/Softly</PackageProjectUrl>
+    <PackageProjectUrl>https://softly.o0lp.com</PackageProjectUrl>
     <RepositoryUrl>https://github.com/o0lp/Softly</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <IncludeSymbols>true</IncludeSymbols>

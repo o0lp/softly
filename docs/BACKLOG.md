@@ -3,10 +3,14 @@
 Work on Softly that is planned or unfinished. Being on the list is no promise: the owner picks what is built.
 Items follow the [backlog standard](https://github.com/o0lp/o0lp-site/blob/main/docs/backlog-standard.md).
 
+## Failure output
+
+- [ ] **Failures that can be pasted into a bug (Output).** Asked for by the owner on 2026-12-30: the output of a build should be the best there is, and fit in a work item without editing. Built for 1.2.0. Acceptance criteria: with MSTest, NUnit, xUnit v2 and xUnit v3, the message of a failed test holds the title, steps, expected and actual results, line, commit, build and environment, without a secret (checked on 2026-12-30 with a sample project for each); GitHub shows a copy button in a real job summary (not checked yet); 1.2.0 is on nuget.org.
+
 ## Packages and documentation
 
-- [ ] **Link the packages to the website (Packaging).** The project address on nuget.org still goes to GitHub. Acceptance criteria: `PackageProjectUrl` is <https://softly.o0lp.com> and the README links to the site; both are in the next release, because nuget.org cannot change a published version.
-- [ ] **Say which MSTest version is needed (Docs).** With MSTest older than 4.5.3, `dotnet test` finds no tests in a project that uses `Softly.MSTest`. The website says so, and this repository doesn't. Acceptance criteria: the README and the getting started, adapter and troubleshooting guides name the version and what goes wrong with an older one.
+- [ ] **Link the packages to the website (Packaging).** Built for 1.2.0. The project address on nuget.org still goes to GitHub. Acceptance criteria: `PackageProjectUrl` is <https://softly.o0lp.com> and the README links to the site; both are in the next release, because nuget.org cannot change a published version.
+- [x] **Say which MSTest version is needed (Docs).** Done on 2026-12-30: the README and the getting started, adapter and troubleshooting guides say that `Softly.MSTest` needs MSTest 4.5.3, and that `dotnet test` finds no tests with an older one.
 - [ ] **Check the finished packages in a release (Release).** Built on 2026-12-28: the release uses its own packages in `tests/PackageConsumer` and audits their dependencies before anybody approves it. Acceptance criteria: both steps passed in the next release.
 
 ## Other languages
@@ -20,6 +24,5 @@ Asked for by the owner on 2026-12-30: the packages for the most used testing lan
 
 ## Suggested order
 
-1. **The MSTest version,** because a new user can lose time on it.
-2. **The website links,** together with the next release, which also shows that the new checks of the packages work.
-3. **Python, then TypeScript, then Java.** Python is asked for most in test jobs, and its package is the furthest.
+1. **Release 1.2.0,** which finishes all open items about C#.
+2. **Python, then TypeScript, then Java.** Python is asked for most in test jobs, and its package is the furthest.

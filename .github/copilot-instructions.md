@@ -33,7 +33,8 @@
 ## Diagnostics
 - Format values with `ValueFormatter`, not string interpolation, so text does not depend on the culture and dates keep fractional seconds.
 - Failures carry the caller's file and line through `SourceLocator`. Synchronous assertions need no extra code. Asynchronous ones must call `SourceLocator.CaptureCaller` before the first `await`.
-- Keep `Message:` as the last line of a formatted failure.
+- Keep `Message:` as the last line of a formatted failure in the log.
+- The message of a failed test is a bug report (`BugReport`) that people paste into a tracker as it is. Everything in it goes through `LogSanitizer`, and it never has the name of a computer or a user, or a path above the repository. Keep its start and end lines: Softly.Automation finds the report by them.
 - Record a problem with the actual value as a soft failure. Throw only when the caller passed an invalid argument.
 - Adapter writers must forward `Write` as well as `WriteLine`; `BaseLog.Info` uses both.
 

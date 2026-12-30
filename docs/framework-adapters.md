@@ -13,6 +13,8 @@ Each adapter creates a separate log per test, routes assertion output to the fra
 
 ## MSTest
 
+`Softly.MSTest` needs MSTest 4.5.3 or later. With an older `MSTest.TestAdapter`, `dotnet test` finds no tests.
+
 Inherit from `SoftlyMSTest`; the adapter uses MSTest initialization and cleanup hooks:
 
 ```csharp
@@ -103,7 +105,7 @@ For asynchronous cleanup, override `OnDisposeAsync()` rather than implementing `
 
 ## Other frameworks
 
-The core package has no test-framework dependency. In a setup hook, create a scope and retain it for that test; in teardown, call `ThrowIfFailed()` and dispose the scope:
+The core package has no test-framework dependency. In a setup hook, create a scope and retain it for that test; in teardown, call `ThrowIfFailed` and dispose the scope. Say which test it was, and the failure message is a [bug report](bug-reports.md):
 
 ```csharp
 using Softly.Logging;
@@ -119,7 +121,7 @@ public void TearDown()
 {
     try
     {
-        _softlyScope?.Log.ThrowIfFailed();
+        _softlyScope?.Log.ThrowIfFailed(new BugReportInfo { TestName = "the name of the current test" });
     }
     finally
     {

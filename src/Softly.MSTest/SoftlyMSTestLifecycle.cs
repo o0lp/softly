@@ -4,6 +4,7 @@ namespace Softly.MSTest;
 public static class SoftlyMSTestLifecycle
 {
     private static readonly AsyncLocal<TestLogScope?> CurrentScope = new();
+    private static readonly AsyncLocal<TestContext?> CurrentContext = new();
 
     /// <summary>Starts an isolated Softly log and routes assertion output to the MSTest result.</summary>
     /// <param name="testContext">The current MSTest context.</param>
@@ -27,6 +28,7 @@ public static class SoftlyMSTestLifecycle
 
         var scope = TestLogs.BeginScope(new TestContextTextWriter(testContext), assertionOptions);
         CurrentScope.Value = scope;
+        CurrentContext.Value = testContext;
         return scope.Log;
     }
 
@@ -63,12 +65,42 @@ public static class SoftlyMSTestLifecycle
                 scope.Log.Warning($"The Softly log files could not be written or attached ({exception.GetType().Name}: {exception.Message}).");
             }
 
-            scope.Log.AssertAll();
+            var info = Describe(testContext ?? CurrentContext.Value);
+            if (scope.Log.FailCount > 0)
+            {
+                scope.Log.AssertAll(info);
+            } else if (info.ErrorMessage is not null)
+            {
+                scope.Log.WriteBugReport(info);
+            }
         } finally
         {
             scope.Dispose();
             CurrentScope.Value = null;
+            CurrentContext.Value = null;
         }
+    }
+
+    private static BugReportInfo Describe(TestContext? testContext)
+    {
+        if (testContext is null)
+        {
+            return new BugReportInfo();
+        }
+
+        var method = $"{testContext.FullyQualifiedTestClassName}.{testContext.TestName}";
+        var name = testContext.TestDisplayName;
+        var error = testContext.CurrentTestOutcome is UnitTestOutcome.Failed or UnitTestOutcome.Error or UnitTestOutcome.Timeout ? testContext.TestException : null;
+        return new BugReportInfo
+        {
+            // The display name of a data row holds its values, usually after the name of the method.
+            TestName = string.IsNullOrEmpty(name) || name == testContext.TestName ? method
+                : name!.StartsWith(testContext.TestName!, StringComparison.Ordinal) ? $"{testContext.FullyQualifiedTestClassName}.{name}"
+                : $"{method} ({name})",
+            TestCommand = $"dotnet test --filter \"FullyQualifiedName={method}\"",
+            ErrorMessage = error is null ? null : $"{error.GetType().Name}: {error.Message}",
+            ErrorStackTrace = error?.StackTrace
+        };
     }
 
     private sealed class TestContextTextWriter(TestContext testContext) : TextWriter

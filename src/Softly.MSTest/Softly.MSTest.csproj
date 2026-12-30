@@ -4,7 +4,7 @@
     <TargetFrameworks>netstandard2.0;netstandard2.1;net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
     <AssemblyName>Softly.MSTest</AssemblyName>
     <PackageId>Softly.MSTest</PackageId>
-    <Description>MSTest adapter for Softly: per-test soft assertion logging, log file attachment, and a single failure at test cleanup.</Description>
+    <Description>MSTest adapter for Softly: per-test soft assertion logging, log file attachment, and one failure at the end that reads as a finished bug report.</Description>
     <PackageTags>testing;assertions;soft-assertions;softly;mstest</PackageTags>
     <WarningsAsErrors>$(WarningsAsErrors);1591</WarningsAsErrors>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

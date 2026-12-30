@@ -5,6 +5,7 @@ Read [.github/copilot-instructions.md](.github/copilot-instructions.md) before c
 - **Never break consumers.** No removed or changed public members, no new interface members, and no new optional parameters on existing methods. `dotnet pack Softly.slnx -c Release` checks the packages against the last published version.
 - **Fail softly.** An assertion records its failure and the test continues.
 - **Keep `src/Softly` free of test frameworks** and third-party runtime dependencies.
+- **A failure is a finished bug report.** `BugReport` makes it, and people paste it without editing. See [docs/bug-reports.md](docs/bug-reports.md).
 - **Never log secrets.** Assertion text goes through `LogSanitizer`.
 - **Update the documentation in the same pull request:** README, `docs/`, `changelog.md` and these instructions.
 

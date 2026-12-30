@@ -58,7 +58,7 @@ Evidence files can contain secrets. Softly's log redaction does not inspect or r
 
 ## Sensitive data
 
-Built-in redaction masks the values of `password`, `passwd`, `pwd`, `pw`, `client_secret`, `secret`, `token`, `access_token`, `refresh_token`, `id_token`, `api_key` and `x-api-key`, also written in camelCase or with hyphens. It covers URL query parameters, connection strings, and JSON properties, including JSON nested in a string. It also masks credentials after `Authorization:` and bearer tokens. It is a safety net, not a general-purpose data-loss-prevention system: custom formats, encoded keys, and organization-specific identifiers may need a custom `Redact` callback.
+Built-in redaction masks the values of `password`, `passwd`, `pwd`, `pw`, `client_secret`, `secret`, `token`, `access_token`, `refresh_token`, `id_token`, `api_key` and `x-api-key`, also written in camelCase or with hyphens. It covers URL query parameters, connection strings, and JSON properties, including JSON nested in a string. It also masks credentials after `Authorization:`, in cookie and API key headers and in URLs, bearer tokens, JSON web tokens and GitHub tokens. It is a safety net, not a general-purpose data-loss-prevention system: custom formats, encoded keys, and organization-specific identifiers may need a custom `Redact` callback.
 
 Assertion messages and expected/actual details can contain application data. Do not include secrets in test names or assertion messages. Arbitrary text written directly through `BaseLog.Write`, `WriteLine`, `Info`, or similar methods is not an assertion value and should be sanitized by the caller before writing.
 
@@ -66,4 +66,4 @@ The custom redactor runs on assertion text before it is stored or written. Keep 
 
 ## Counts and finalization
 
-`BaseLog.ThrowIfFailed()` throws `SoftlyException` containing recorded failures. Framework adapters call it during cleanup. `Assertions.TakeSummary()` returns counts and removes assertion entries from the log; only use it when the test integration takes responsibility for failing on the returned `Failed` count.
+`BaseLog.ThrowIfFailed()` throws `SoftlyException` containing recorded failures. With a `BugReportInfo`, its message is a [bug report](bug-reports.md). Framework adapters call it during cleanup. `Assertions.TakeSummary()` returns counts and removes assertion entries from the log; only use it when the test integration takes responsibility for failing on the returned `Failed` count.

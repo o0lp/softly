@@ -64,6 +64,33 @@ public sealed class NUnitLifecycleTests
         Assert.That(thrown, Is.TypeOf<SoftlyException>());
     }
 
+    [TestCase(1)]
+    public void TheBugReportNamesTheTest(int row)
+    {
+        SoftlyNUnitLifecycle.Initialize();
+        row.IsEqualTo(2, "row");
+
+        var message = Assert.Throws<AssertionException>(SoftlyNUnitLifecycle.Cleanup)!.Message;
+
+        Assert.That(message, Does.Contain("# NUnitLifecycleTests.TheBugReportNamesTheTest(1): row (expected 2, but was 1)"));
+        Assert.That(message, Does.Contain("dotnet test --filter \"FullyQualifiedName~Softly.NUnit.Tests.NUnitLifecycleTests.TheBugReportNamesTheTest\""));
+    }
+
+    [Test]
+    public void AnExceptionInTheTestBodyIsReportedInTheOutput()
+    {
+        using (new global::NUnit.Framework.Internal.TestExecutionContext.IsolatedContext())
+        {
+            var log = SoftlyNUnitLifecycle.Initialize();
+            log.Step("Open the cart");
+            CurrentResult.RecordException(new InvalidOperationException("no cart"));
+
+            SoftlyNUnitLifecycle.Cleanup();
+
+            Assert.That(CurrentResult.Output, Does.Contain(BugReport.StartMarker).And.Contain("1. Open the cart").And.Contain("InvalidOperationException : no cart"));
+        }
+    }
+
     [Test]
     public void InitializingTwiceIsRejectedAndCleanupWithoutInitializeIsIgnored()
     {

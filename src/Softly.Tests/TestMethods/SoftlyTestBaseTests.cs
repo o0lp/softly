@@ -37,6 +37,8 @@ public sealed class SoftlyTestBaseTests
         var exception = Assert.ThrowsExactly<AssertFailedException>(fixture.CleanupSoftly);
 
         Assert.IsTrue(exception.Message.Contains("expected cleanup failure", StringComparison.Ordinal));
+        StringAssert.Contains(exception.Message, "- **Test:** `Softly.Tests.TestMethods.SoftlyTestBaseTests.CleanupFailsMSTestForSoftAssertionFailuresAndRestoresPreviousLog`");
+        StringAssert.Contains(exception.Message, "dotnet test --filter \"FullyQualifiedName=Softly.Tests.TestMethods.SoftlyTestBaseTests.CleanupFailsMSTest");
         Assert.AreSame(previousLog, TestLogs.Log);
         Assert.AreEqual(1, fixture.Log.AssertionFailCount);
     }
