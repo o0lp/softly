@@ -6,7 +6,8 @@ pom=$(realpath "$(dirname "$0")/pom.xml")
 version=$(basename "$jar" .jar | sed 's/^softly-//')
 mvn -q -B -ntp org.apache.maven.plugins:maven-install-plugin:3.1.4:install-file -Dfile="$jar" -DpomFile="$pom"
 cd "$(mktemp -d)"
-# Paths in a report start in the repository.
+# Paths in a report start in the repository, which is not the one that a build is about.
+unset GITHUB_ACTIONS
 git init -q .
 mkdir -p junit/src/test/java/shop junit/src/test/resources testng/src/test/java/shop
 
