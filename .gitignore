@@ -24,6 +24,7 @@ python/dist/
 .ruff_cache/
 .pytest_cache/
 .coverage
+.coverage
 
 # TypeScript
 node_modules/
