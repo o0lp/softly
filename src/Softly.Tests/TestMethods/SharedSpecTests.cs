@@ -1,6 +1,5 @@
 using System.Net;
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Text.Json;
 using Softly.Extensions;
 using Softly.Logging;
@@ -57,7 +56,7 @@ public sealed class SharedSpecTests
         var checks = typeof(AssertionExtensions).Assembly.GetExportedTypes()
             .Where(type => type.Namespace == "Softly.Extensions")
             .SelectMany(type => type.GetMethods(BindingFlags.Public | BindingFlags.Static))
-            .Where(method => method.GetParameters().Any(parameter => parameter.GetCustomAttribute<CallerArgumentExpressionAttribute>() is not null))
+            .Where(method => method.GetParameters().Any(HasSourceText))
             .Select(method => method.Name)
             .Distinct()
             .Order(StringComparer.Ordinal);
@@ -65,6 +64,10 @@ public sealed class SharedSpecTests
 
         Assert.AreEqual(string.Join('\n', checks), string.Join('\n', Strings(document.RootElement.GetProperty("csharp"))));
     }
+
+    // Matched by name, because the .NET Standard build has its own copy of the attribute.
+    private static bool HasSourceText(ParameterInfo parameter) =>
+        parameter.CustomAttributes.Any(attribute => attribute.AttributeType.Name == "CallerArgumentExpressionAttribute");
 
     private static void Run(string check, JsonElement actual, JsonElement[] args)
     {
