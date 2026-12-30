@@ -20,12 +20,17 @@
     "https://ann:LEAK@example.test/",
     "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.LEAK",
     "Password='LEAK'; Server=db",
+    "{\"userPassword\":\"LEAK\"}",
+    "{\"tokens\":[\"a\",\"LEAK]\",\"LEAK\"],\"id\":1}",
+    "{\"password\":{\"value\":\"x\",\"old\":[{\"v\":\"y\\\"}\"}],\"last\":\"LEAK\"},\"id\":1}",
+    "{\"id\":1,\"credentials\":{\"user\":\"a\",\"pin\":\"LEAK",
+    "{\"body\":\"{\\\"tokens\\\":[\\\"LEAK\\\"],\\\"secret\\\":{\\\"v\\\":\\\"LEAK\\\"}}\"}",
     "{\"pwd\":\"LEAK\\\"LEAK\"}"
   ],
   "readable": [
     "bearer authentication is required",
     "The password is too short",
-    "{\"tokens\":3,\"user\":\"ann\"}",
+    "{\"token\":null,\"token_required\":true,\"secretary\":\"Ann\"}",
     "https://example.test/items?page=1&sort=name",
     "passwordless=true"
   ]

@@ -254,7 +254,8 @@ def test_a_broken_callback_masks_and_never_stops_the_test(options):
 
 
 @pytest.mark.parametrize(
-    "text", ['"password":"' + "\\" * 50_000, "'password': '" + 'a\\"' * 25_000, "password" * 9_000]
+    "text",
+    ['"password":"' + "\\" * 50_000, "'password': '" + 'a\\"' * 25_000, "password" * 9_000, "\n<" * 50_000],
 )
 def test_masking_a_long_text_is_fast(text):
     start = time.perf_counter()
