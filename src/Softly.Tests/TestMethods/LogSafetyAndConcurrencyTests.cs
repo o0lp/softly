@@ -63,6 +63,23 @@ public sealed class LogSafetyAndConcurrencyTests
 
     [TestMethod]
     [TestCategory(TestTrait.Positive)]
+    [DataRow("{\"user\":{\"password\":\"LEAK1\"},\"total\":1}", "{\"user\":{\"password\":\"LEAK2\"},\"total\":2}")]
+    [DataRow("{\"tokens\":[\"LEAK1\"],\"total\":1}", "{\"tokens\":[\"LEAK2\"],\"total\":2}")]
+    [DataRow("{\"credentials\":{\"first: name\":\"LEAK1\"},\"total\":1}", "{\"credentials\":{\"first: name\":\"LEAK2\"},\"total\":2}")]
+    [DataRow("{\"api-key\":\"LEAK1\",\"total\":1}", "{\"total\":2}")]
+    [DataRow("{\"Password\":111987,\"total\":1}", "{\"Password\":222987,\"total\":2}")]
+    public void ASecretIsMaskedInTheListOfDifferences(string actual, string expected)
+    {
+        var output = Output(_ => actual.IsJsonEquivalentTo(expected, message: "account"));
+
+        Assert.DoesNotContain("LEAK", output);
+        Assert.DoesNotContain("987", output);
+        Assert.Contains("***", output);
+        Assert.Contains("$.total: expected 2, actual 1", output);
+    }
+
+    [TestMethod]
+    [TestCategory(TestTrait.Positive)]
     public void ProseAboutSecretsStaysReadable() =>
         Assert.Contains("Cookies are on, and the password is short.", Output(_ => TestLogs.Log.Step("Cookies are on, and the password is short.")));
 
