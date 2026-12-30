@@ -3,14 +3,19 @@ namespace Softly.Logging;
 internal static class LogSanitizer
 {
     private const string SensitiveNames = "password|passwd|pwd|pw|client[_-]?secret|secret|token|access[_-]?token|refresh[_-]?token|id[_-]?token|(?:x-)?api[_-]?key";
+    private const string JsonNames = "[\\w-]*(?:password|passwd|pwd|secret|token|api[_-]?key)s?|credentials?|pw|(?:proxy-)?authorization";
+
+    // A list or an object, up to the bracket that closes it. When that is missing, because the text was cut, up to the end.
+    private const string Nested = "(?>[\\[{](?>[^\\[\\]{}\"]|\"(?:[^\"\\\\]|\\\\.)*\"|(?<open>[\\[{])|(?<-open>[\\]}]))*(?(open)(?!))[\\]}])|[\\[{][\\s\\S]*$";
     private const RegexOptions Flags = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(5);
 
     private static readonly Regex QueryParameters = new($"(?<![\\w-])((?:{SensitiveNames})=)[^&\\s\"';,)]*", Flags, Timeout);
-    private static readonly Regex JsonProperties = new($"(\"(?:{SensitiveNames}|(?:proxy-)?authorization)\"\\s*:\\s*)(?:\"(?:[^\"\\\\]|\\\\.)*\"|-?[0-9][0-9.eE+-]*)", Flags, Timeout);
+    private static readonly Regex JsonProperties = new($"(\"(?:{JsonNames})\"\\s*:\\s*)(?:\"(?:[^\"\\\\]|\\\\.)*\"|-?[0-9][0-9.eE+-]*|{Nested})", Flags, Timeout);
 
     // JSON that is itself inside a JSON string, such as a serialized request body.
-    private static readonly Regex EscapedJsonProperties = new($"(\\\\\"(?:{SensitiveNames}|(?:proxy-)?authorization)\\\\\"\\s*:\\s*\\\\\")[^\"\\\\]*", Flags, Timeout);
+    private static readonly Regex EscapedJsonProperties = new($"(\\\\\"(?:{JsonNames})\\\\\"\\s*:\\s*\\\\\")[^\"\\\\]*", Flags, Timeout);
+    private static readonly Regex EscapedNestedJson = new($"(\\\\\"(?:{JsonNames})\\\\\"\\s*:\\s*)(?:\\[[^\\]]*\\]?|\\{{[^}}]*\\}}?)", Flags, Timeout);
     private static readonly Regex AuthorizationHeaders = new("(\\b(?:proxy-)?authorization\\s*[:=]\\s*(?:basic|bearer|digest|negotiate)\\s+)[^\\r\\n'\"]+", Flags, Timeout);
 
     private static readonly Regex HeaderLines = new("(^[<>\\s]*(?:(?:set-)?cookie|(?:x-)?api-key)\\s*:\\s*)[^\\r\\n]+", Flags | RegexOptions.Multiline, Timeout);
@@ -38,6 +43,7 @@ internal static class LogSanitizer
                 text = QueryParameters.Replace(text, $"$1{Mask}");
                 text = JsonProperties.Replace(text, $"$1\"{Mask}\"");
                 text = EscapedJsonProperties.Replace(text, $"$1{Mask}");
+                text = EscapedNestedJson.Replace(text, $"$1\\\"{Mask}\\\"");
                 text = AuthorizationHeaders.Replace(text, $"$1{Mask}");
                 text = BearerTokens.Replace(text, $"$1{Mask}");
                 text = HeaderLines.Replace(text, $"$1{Mask}");
