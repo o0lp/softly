@@ -12,7 +12,7 @@ class LampTest {
     @Test
     void firstProductIsALamp() throws Exception {
         step("Read product 1");
-        var address = URI.create("https://practice-automation.o0lp.com/api/products/1");
+        var address = URI.create("https://testersplayground.com/api/products/1");
         var product = new ObjectMapper().readTree(address.toURL());
 
         verify(product.has("id"), "it has an id").isTrue();
@@ -22,7 +22,7 @@ class LampTest {
 }
 ```
 
-The first product of our [practice site](https://practice-automation.o0lp.com) is a backpack, so two of the three checks fail. The message is a finished bug report:
+The first product of our [practice site](https://testersplayground.com) is a backpack, so two of the three checks fail. The message is a finished bug report:
 
 ```text
 2 soft assertion(s) failed.

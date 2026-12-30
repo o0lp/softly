@@ -10,7 +10,7 @@ import { test } from "vitest";
 
 test("the first product is a lamp", async () => {
     step("Read product 1");
-    const response = await fetch("https://practice-automation.o0lp.com/api/products/1");
+    const response = await fetch("https://testersplayground.com/api/products/1");
     const product = await response.json();
 
     verify(response).isOk();
@@ -19,7 +19,7 @@ test("the first product is a lamp", async () => {
 });
 ```
 
-The first product of our [practice site](https://practice-automation.o0lp.com) is a backpack, so two of the three checks fail. The message is a finished bug report:
+The first product of our [practice site](https://testersplayground.com) is a backpack, so two of the three checks fail. The message is a finished bug report:
 
 ```text
 2 soft assertion(s) failed.
