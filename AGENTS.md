@@ -49,7 +49,7 @@ mvn spotless:check verify
 | `docs` | User guides |
 | `python` | Softly for Python, with its own version and README. On PyPI as `softly`. |
 | `typescript` | Softly for TypeScript and JavaScript, with its own version and README. On npm as `@o0lp/softly`. The files `src/vitest.ts`, `jest.ts`, `node.ts` and `playwright.ts` are the setups of the test runners. |
-| `java` | Softly for Java, with its own version and README. Not released yet. The packages `junit` and `testng` in it are the setups of the test frameworks. The tests in `examples` fail on purpose. |
+| `java` | Softly for Java, with its own version and README. On Maven Central as `com.o0lp:softly`. The packages `junit` and `testng` in it are the setups of the test frameworks. The tests in `examples` fail on purpose. |
 | `spec` | The checks and cases that every language must pass |
 
 ## Keeping the languages in sync

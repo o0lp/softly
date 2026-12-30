@@ -2,8 +2,6 @@
 
 Soft assertions for JUnit and TestNG. A test records every failed check instead of stopping at the first one, and fails once, at its end, with all of them in a bug report that you can paste into your tracker as it is.
 
-> **Not released yet.** The package will be `com.o0lp:softly` on Maven Central. Until then, build it from a copy of this repository: run `mvn install -DskipTests` in `java`, and add version `0.1.0` to your project.
-
 ```java
 import static com.o0lp.softly.Softly.step;
 import static com.o0lp.softly.Softly.verify;
