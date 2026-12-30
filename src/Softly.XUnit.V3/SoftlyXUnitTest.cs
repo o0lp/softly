@@ -100,11 +100,37 @@ public abstract class SoftlyXUnitTest : IDisposable, IAsyncDisposable
                 _scope.Log.Warning($"The Softly log file could not be written ({exception.GetType().Name}: {exception.Message}).");
             }
 
-            _scope.Log.ThrowIfFailed();
+            var info = Describe();
+            if (_scope.Log.FailCount == 0 && info.ErrorMessage is not null)
+            {
+                _scope.Log.WriteBugReport(info);
+            }
+
+            _scope.Log.ThrowIfFailed(info);
         } finally
         {
             _scope.Dispose();
         }
+    }
+
+    // Microsoft.Testing.Platform selects xUnit tests with other options than VSTest. This is how "dotnet test" starts a test project for it.
+    private static bool RunsOnTestingPlatform => Environment.GetCommandLineArgs().Contains("dotnettestcli");
+
+    private BugReportInfo Describe()
+    {
+        var context = TestContext.Current;
+        var type = context.TestCase?.TestClassName ?? GetType().FullName;
+        var method = context.TestCase?.TestMethodName;
+        var state = context.TestState is { Result: TestResult.Failed } failed ? failed : null;
+        return new BugReportInfo
+        {
+            TestName = TestName ?? context.Test?.TestDisplayName ?? type,
+            TestCommand = RunsOnTestingPlatform
+                ? $"dotnet test {(method is null ? $"--filter-class \"{type}\"" : $"--filter-method \"{type}.{method}\"")}"
+                : $"dotnet test --filter \"{(method is null ? $"FullyQualifiedName~{type}" : $"FullyQualifiedName={type}.{method}")}\"",
+            ErrorMessage = state is null ? null : string.Join(Environment.NewLine, (state.ExceptionTypes ?? []).Zip(state.ExceptionMessages ?? [], (name, message) => $"{name}: {message}")),
+            ErrorStackTrace = state is null ? null : string.Join(Environment.NewLine, state.ExceptionStackTraces ?? [])
+        };
     }
 
     private sealed class OutputWriter(ITestOutputHelper output) : TextWriter

@@ -15,6 +15,10 @@ public class BaseLog
     private readonly object _resultFilePathsLock = new();
     private readonly HashSet<string> _resultFilePaths = new(StringComparer.OrdinalIgnoreCase);
 
+    private readonly object _reportLock = new();
+    private readonly List<string> _steps = [];
+    private readonly List<(string Title, Func<string?> Content)> _reportSections = [];
+
     /// <summary>
     /// Initializes a new log with optional initial entries and output writer.
     /// </summary>
@@ -187,12 +191,108 @@ public class BaseLog
     /// Call this once at the end of a test to make accumulated soft failures fail the test.
     /// </summary>
     /// <exception cref="SoftlyException">The log contains one or more failed assertions.</exception>
-    public void ThrowIfFailed()
+    /// <remarks>The message is a short list of the failures, or a <see cref="BugReport"/> when <see cref="BugReport.Enabled"/> or its environment variable asks for it.</remarks>
+    public void ThrowIfFailed() => ThrowIfFailed(new BugReportInfo(), BugReport.IsRequested);
+
+    /// <summary>
+    /// Throws a <see cref="SoftlyException"/> containing every recorded failure, with a <see cref="BugReport"/> as its message.
+    /// Test framework integrations call this once at the end of a test.
+    /// </summary>
+    /// <param name="info">What the test framework knows about the test.</param>
+    /// <exception cref="SoftlyException">The log contains one or more failed assertions.</exception>
+    public void ThrowIfFailed(BugReportInfo info)
+    {
+        Guard.ThrowIfNull(info);
+        ThrowIfFailed(info, BugReport.IsEnabled);
+    }
+
+    private void ThrowIfFailed(BugReportInfo info, bool asBugReport)
     {
         var failures = LogEntries.Where(entry => entry.LogLevel == LogLevel.Fail).ToArray();
         if (failures.Length > 0)
         {
-            throw new SoftlyException(failures);
+            throw asBugReport
+                ? new SoftlyException(failures, BugReport.Publish(this, info))
+                : new SoftlyException(failures);
+        }
+    }
+
+    /// <summary>
+    /// Writes a <see cref="BugReport"/> to the output for a test that failed without a failed Softly assertion, such as by an exception.
+    /// Does nothing when bug reports are turned off.
+    /// </summary>
+    /// <param name="info">What the test framework knows about the test and its error.</param>
+    public void WriteBugReport(BugReportInfo info)
+    {
+        Guard.ThrowIfNull(info);
+        if (BugReport.IsEnabled)
+        {
+            WriteLine(BugReport.Publish(this, info), false);
+        }
+    }
+
+    /// <summary>
+    /// Records what the test does next, in words that somebody else can follow. The steps are in the log, and in the bug report when the test fails.
+    /// </summary>
+    /// <param name="description">The step, for example <c>Add two chairs to the cart</c>.</param>
+    public void Step(string description)
+    {
+        Guard.ThrowIfNullOrEmpty(description);
+        var step = LogSanitizer.Apply(description, AssertionOptions, Warning)!.Replace("\r", string.Empty).Replace('\n', ' ');
+        int number;
+        lock (_reportLock)
+        {
+            _steps.Add(step);
+            number = _steps.Count;
+        }
+
+        WriteLine($"[STEP {number.ToString(CultureInfo.InvariantCulture)}] {step}");
+    }
+
+    /// <summary>Gets a snapshot of the steps recorded with <see cref="Step(string)"/>.</summary>
+    /// <returns>The steps in the order in which they were recorded.</returns>
+    public List<string> GetSteps()
+    {
+        lock (_reportLock)
+        {
+            return [.. _steps];
+        }
+    }
+
+    /// <summary>
+    /// Adds evidence to the bug report of this test, such as the last response or the text on a page. It is only read when the test fails.
+    /// </summary>
+    /// <param name="title">The heading of the section.</param>
+    /// <param name="content">Gets the text. Secrets in it are masked as in the rest of the log. <see langword="null"/> or an empty text leaves the section out.</param>
+    public void AddReportSection(string title, Func<string?> content)
+    {
+        Guard.ThrowIfNullOrEmpty(title);
+        Guard.ThrowIfNull(content);
+        lock (_reportLock)
+        {
+            _reportSections.Add((title, content));
+        }
+    }
+
+    internal List<(string Title, string Content)> ReadReportSections()
+    {
+        (string Title, Func<string?> Content)[] sections;
+        lock (_reportLock)
+        {
+            sections = [.. _reportSections];
+        }
+
+        return [.. sections.Select(section => (section.Title, Read(section.Content)))];
+
+        string Read(Func<string?> content)
+        {
+            try
+            {
+                return (LogSanitizer.Apply(content(), AssertionOptions, Warning) ?? string.Empty).Trim();
+            } catch (Exception exception)
+            {
+                return $"This part could not be read ({exception.GetType().Name}).";
+            }
         }
     }
 

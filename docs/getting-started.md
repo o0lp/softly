@@ -11,6 +11,8 @@ dotnet add package Softly.NUnit
 
 Replace `Softly.NUnit` with `Softly.MSTest`, `Softly.XUnit`, or `Softly.XUnit.V3` as appropriate. The adapters reference the core package, so installing an adapter also brings `Softly` into the project.
 
+`Softly.MSTest` needs MSTest 4.5.3 or later. With an older `MSTest.TestAdapter`, `dotnet test` finds no tests.
+
 ## Write assertions
 
 Import `Softly.Extensions` to use fluent extension assertions:

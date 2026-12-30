@@ -6,12 +6,18 @@ internal static class LogSanitizer
     private const RegexOptions Flags = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(5);
 
-    private static readonly Regex QueryParameters = new($"(?<=[?&;]\\s?|^|\\bActual: |\\bExpected: |')((?:{SensitiveNames})=)[^&\\s\"';]*", Flags, Timeout);
+    private static readonly Regex QueryParameters = new($"(?<![\\w-])((?:{SensitiveNames})=)[^&\\s\"';,)]*", Flags, Timeout);
     private static readonly Regex JsonProperties = new($"(\"(?:{SensitiveNames}|(?:proxy-)?authorization)\"\\s*:\\s*)(?:\"(?:[^\"\\\\]|\\\\.)*\"|-?[0-9][0-9.eE+-]*)", Flags, Timeout);
 
     // JSON that is itself inside a JSON string, such as a serialized request body.
     private static readonly Regex EscapedJsonProperties = new($"(\\\\\"(?:{SensitiveNames}|(?:proxy-)?authorization)\\\\\"\\s*:\\s*\\\\\")[^\"\\\\]*", Flags, Timeout);
     private static readonly Regex AuthorizationHeaders = new("(\\b(?:proxy-)?authorization\\s*[:=]\\s*(?:basic|bearer|digest|negotiate)\\s+)[^\\r\\n'\"]+", Flags, Timeout);
+
+    private static readonly Regex HeaderLines = new("(^[<>\\s]*(?:(?:set-)?cookie|(?:x-)?api-key)\\s*:\\s*)[^\\r\\n]+", Flags | RegexOptions.Multiline, Timeout);
+    private static readonly Regex UrlCredentials = new("(?<=://)[^/\\s:@]+:[^/\\s@]+(?=@)", Flags, Timeout);
+
+    // Tokens that are recognizable wherever they are: JSON web tokens and those of GitHub.
+    private static readonly Regex KnownTokens = new("\\b(?:eyJ[a-z0-9_-]{8,}\\.[a-z0-9_-]{8,}\\.[a-z0-9_-]*|gh[pousr]_[a-z0-9]{20,}|github_pat_[a-z0-9_]{20,})", Flags, Timeout);
 
     // Requires a digit so that prose such as "bearer authentication" is left readable.
     private static readonly Regex BearerTokens = new("(\\bbearer\\s+)(?=[a-z._~+/-]*[0-9])[a-z0-9._~+/-]{8,}=*", Flags, Timeout);
@@ -34,6 +40,9 @@ internal static class LogSanitizer
                 text = EscapedJsonProperties.Replace(text, $"$1{Mask}");
                 text = AuthorizationHeaders.Replace(text, $"$1{Mask}");
                 text = BearerTokens.Replace(text, $"$1{Mask}");
+                text = HeaderLines.Replace(text, $"$1{Mask}");
+                text = UrlCredentials.Replace(text, Mask);
+                text = KnownTokens.Replace(text, Mask);
             } catch (RegexMatchTimeoutException)
             {
                 // Never leak unredacted values, and never let logging crash the assertion.

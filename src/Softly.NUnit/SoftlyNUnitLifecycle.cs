@@ -60,9 +60,15 @@ public static class SoftlyNUnitLifecycle
                 scope.Log.Warning($"The Softly log files could not be written or attached ({exception.GetType().Name}: {exception.Message}).");
             }
 
+            var info = Describe(TestContext.CurrentContext);
+            if (scope.Log.FailCount == 0 && info.ErrorMessage is not null)
+            {
+                scope.Log.WriteBugReport(info);
+            }
+
             try
             {
-                scope.Log.ThrowIfFailed();
+                scope.Log.ThrowIfFailed(info);
             } catch (SoftlyException exception) when (!TestAlreadyFailed)
             {
                 // Assert.Fail would also record the message on the test result, so NUnit would print every failure twice.
@@ -73,6 +79,19 @@ public static class SoftlyNUnitLifecycle
             scope.Dispose();
             CurrentScope.Value = null;
         }
+    }
+
+    private static BugReportInfo Describe(TestContext context)
+    {
+        var method = $"{context.Test.ClassName}.{context.Test.MethodName}";
+        return new BugReportInfo
+        {
+            TestName = context.Test.FullName,
+            // The full name of a test case holds its arguments, which a filter would need escaped.
+            TestCommand = $"dotnet test --filter \"FullyQualifiedName{(context.Test.FullName == method ? "=" : "~")}{method}\"",
+            ErrorMessage = TestAlreadyFailed ? context.Result.Message : null,
+            ErrorStackTrace = TestAlreadyFailed ? context.Result.StackTrace : null
+        };
     }
 
     private sealed class NUnitTextWriter : TextWriter
