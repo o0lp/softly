@@ -32,6 +32,42 @@ public sealed class LogSafetyAndConcurrencyTests
 
     [TestMethod]
     [TestCategory(TestTrait.Positive)]
+    [DataRow("{\"tokens\":[\"a\",\"b]\"],\"id\":1}", "{\"tokens\":\"***\",\"id\":1}")]
+    [DataRow("{\"password\":{\"value\":\"x\",\"old\":[{\"v\":\"y\\\"}\"}]},\"id\":1}", "{\"password\":\"***\",\"id\":1}")]
+    [DataRow("{\"userPassword\":\"x\",\"api-keys\" : [1, 2]}", "{\"userPassword\":\"***\",\"api-keys\" : \"***\"}")]
+    [DataRow("{\"id\":1,\"credentials\":{\"user\":\"a\",\"pin\":\"12", "{\"id\":1,\"credentials\":\"***\"")]
+    [DataRow("\"{\\\"tokens\\\":[\\\"a\\\"],\\\"secret\\\":{\\\"v\\\":\\\"x\\\"},\\\"id\\\":1}\"", "\"{\\\"tokens\\\":\\\"***\\\",\\\"secret\\\":\\\"***\\\",\\\"id\\\":1}\"")]
+    [DataRow("{\"token\":null,\"token_required\":true,\"secretary\":\"Ann\"}", "{\"token\":null,\"token_required\":true,\"secretary\":\"Ann\"}")]
+    public void ASensitiveListOrObjectIsMaskedAsAWhole(string json, string expected)
+    {
+        var output = Output(_ => TestLogs.Log.Step(json));
+
+        Assert.Contains(expected, output);
+    }
+
+    [TestMethod]
+    [TestCategory(TestTrait.Positive)]
+    [DataRow("Cookie: id=LEAK")]
+    [DataRow("< Set-Cookie: id=LEAK; Path=/")]
+    [DataRow("X-Api-Key: LEAK")]
+    [DataRow("Password='LEAK'; Server=db")]
+    [DataRow("Password=\"LEAK LEAK\"; Server=db")]
+    [DataRow("{\"cookies\":[\"id=LEAK\"]}")]
+    public void ASecretIsMaskedAfterTheLabelOfAValue(string value)
+    {
+        var output = Output(_ => Assertions.Verify(value).Equals("something else", "text"));
+
+        Assert.DoesNotContain("LEAK", output);
+        Assert.Contains("***", output);
+    }
+
+    [TestMethod]
+    [TestCategory(TestTrait.Positive)]
+    public void ProseAboutSecretsStaysReadable() =>
+        Assert.Contains("Cookies are on, and the password is short.", Output(_ => TestLogs.Log.Step("Cookies are on, and the password is short.")));
+
+    [TestMethod]
+    [TestCategory(TestTrait.Positive)]
     public void RedactionCanBeDisabledAndCustomised()
     {
         var plain = Output(_ => Assertions.Verify("password=hunter2").Equals("x", "plain"),

@@ -8,7 +8,9 @@
 [![Sponsor](https://img.shields.io/badge/sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/o0lp)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/greggismonb)
 
-Soft assertions for .NET test automation. Softly records every assertion failure instead of stopping at the first one, writes one copy-paste-friendly log, and fails the test once at the end with the complete list.
+Soft assertions for .NET test automation. Softly records every assertion failure instead of stopping at the first one, and fails the test once at the end with a bug report that you can paste into your tracker as it is.
+
+**[Website and guides](https://softly.o0lp.com)**
 
 > **Support Softly.** Softly is free and MIT licensed. If it saves your team time, please consider [sponsoring on GitHub](https://github.com/sponsors/o0lp) or [buying me a coffee](https://buymeacoffee.com/greggismonb). Sponsorship funds maintenance, new assertions and faster issue response.
 
@@ -21,24 +23,35 @@ order.Items.HasCount(3, "line items");
 "ready".StartsWithText("re", "status text");
 ```
 
-If the first line fails, the other three still run, and the test reports all failures together, each with the line that made it:
+If the first line fails, the other three still run, and the test reports all failures together:
 
 ```text
-2 soft assertion(s) failed.
+===== BUG REPORT: copy everything below this line =====
 
-[FAIL]
-Assertion #1: Equals
-Expected: OK
-Actual: InternalServerError
-Location: /src/OrderTests.cs:line 21
-Message: response.StatusCode
-[FAIL]
-Assertion #3: HasCount
-Expected: 3
-Actual: 2
-Location: /src/OrderTests.cs:line 23
-Message: line items
+# OrderTests.Checkout: response.StatusCode (expected OK, but was InternalServerError) and 1 more
+
+- **Test:** `Shop.OrderTests.Checkout`
+- **Failed:** 2026-12-30 01:00:03 UTC
+
+## Steps to reproduce
+
+1. Put three chairs in the cart
+2. Pay with a test card
+3. To do all of this automatically, run the test: `dotnet test --filter "FullyQualifiedName=Shop.OrderTests.Checkout"`
+
+## Failure 1 of 2: response.StatusCode
+
+**Expected:** `OK`
+
+**Actual:** `InternalServerError`
+
+Checked at [`tests/OrderTests.cs:21`](https://github.com/acme/shop/blob/0123456/tests/OrderTests.cs#L21).
+...
 ```
+
+### Failures you can paste into a bug
+
+That output is a finished bug report. Copy it from your build log and paste it into GitHub, Azure DevOps or Jira without editing: it has a title, the steps, expected and actual results, a link to the failed line, the commit, the build and the environment, with common secrets masked. On GitHub, the job summary can show every report with a copy button. See [Bug reports from failed tests](https://github.com/o0lp/Softly/blob/main/docs/bug-reports.md).
 
 ## Packages
 
@@ -56,6 +69,8 @@ Install `Softly` plus the adapter for your test framework:
 dotnet add package Softly.MSTest   # or Softly.NUnit / Softly.XUnit / Softly.XUnit.V3
 ```
 
+`Softly.MSTest` needs MSTest 4.5.3 or later. With an older `MSTest.TestAdapter`, `dotnet test` finds no tests.
+
 Packages target .NET Standard 2.0, .NET Standard 2.1, and .NET 8, 9, 10 and 11. The .NET Standard 2.0 assets are intended for compatible hosts including .NET Framework 4.6.1 and later and Unity 2021.2+ (Test Framework with NUnit 3.x). CI runs a .NET Framework 4.8-targeted installed-package smoke test on the Windows runner's installed runtime and exercises the .NET Standard assets on .NET 8; it does not test a .NET Framework 4.6.1 runtime or Unity. A consumer targeting .NET Framework 4.6.1 receives unsupported-framework warnings from the System.Text.Json 8 dependencies, so support on that runtime remains unverified. `Softly` has no third-party dependencies on .NET 8+ (JSON uses `System.Text.Json`; the .NET Standard builds add the `System.Text.Json` package).
 
 On .NET 7+ the numeric assertions (`IsGreaterThan`, `IsInRange`, `IsCloseTo` and so on) accept any `INumber<T>`, including `BigInteger` and `Half`. On .NET Standard they accept the built-in numeric types (`int`, `long`, `double`, `decimal` and so on) but not `BigInteger`.
@@ -65,6 +80,7 @@ On .NET 7+ the numeric assertions (`IsGreaterThan`, `IsInRange`, `IsCloseTo` and
 - [Getting started](https://github.com/o0lp/Softly/blob/main/docs/getting-started.md)
 - [Assertions](https://github.com/o0lp/Softly/blob/main/docs/assertions.md)
 - [Framework adapters](https://github.com/o0lp/Softly/blob/main/docs/framework-adapters.md)
+- [Bug reports from failed tests](https://github.com/o0lp/Softly/blob/main/docs/bug-reports.md)
 - [Logging and diagnostics](https://github.com/o0lp/Softly/blob/main/docs/logging.md)
 - [Moving from other assertion libraries](https://github.com/o0lp/Softly/blob/main/docs/migration.md)
 - [Troubleshooting](https://github.com/o0lp/Softly/blob/main/docs/troubleshooting.md)
@@ -74,13 +90,13 @@ On .NET 7+ the numeric assertions (`IsGreaterThan`, `IsInRange`, `IsCloseTo` and
 
 Test frameworks and assertion libraries can also collect failures, but only inside a block you open for it. Softly collects them for the whole test, and logs passing checks too.
 
-| | Collects failures | Works in | Log of every check |
-|---|---|---|---|
-| **Softly** | Whole test, by default | MSTest, NUnit, xUnit v2 and v3, or your own runner | Console, txt or JSON, with common secrets masked |
-| Plain `Assert` | No, stops at the first | Its own framework | No |
-| MSTest `Assert.Scope()` | Inside a `using` block; [experimental](https://learn.microsoft.com/dotnet/core/testing/unit-testing-mstest-writing-tests-assertions) | MSTest | No |
-| NUnit and xUnit `Assert.Multiple` | Inside the block | Its own framework | No |
-| FluentAssertions and AwesomeAssertions `AssertionScope` | Inside a `using` block | Any framework | No |
+| | Collects failures | Works in | Log of every check | Failure is a finished bug report |
+|---|---|---|---|---|
+| **Softly** | Whole test, by default | MSTest, NUnit, xUnit v2 and v3, or your own runner | Console, txt or JSON, with common secrets masked | Yes |
+| Plain `Assert` | No, stops at the first | Its own framework | No | No |
+| MSTest `Assert.Scope()` | Inside a `using` block; [experimental](https://learn.microsoft.com/dotnet/core/testing/unit-testing-mstest-writing-tests-assertions) | MSTest | No | No |
+| NUnit and xUnit `Assert.Multiple` | Inside the block | Its own framework | No | No |
+| FluentAssertions and AwesomeAssertions `AssertionScope` | Inside a `using` block | Any framework | No | No |
 
 Softly is not the best fit when you want one hard assertion per test, or need the very large assertion catalog of FluentAssertions.
 
@@ -193,6 +209,7 @@ The framework-independent API covers strings, objects, integer and generic numer
 - **Polling:** `await Assertions.EventuallyAsync(() => api.IsReady(), TimeSpan.FromSeconds(30), "service becomes ready")` retries until true or the timeout, then records one pass or fail with the attempt count.
 - **Step blocks:** `Assertions.Soft(() => { ... }, "checkout step")` (and `SoftAsync`) records every failure and unexpected exception inside the block, then fails once at the end so later steps do not run on a bad state.
 - **Assumptions:** `SoftlyAssume.That(condition, "reason")` in `Softly.MSTest` and `Softly.NUnit` ends the test as inconclusive instead of failed. xUnit v2 has no runtime skip, so it is not offered there.
+- **Steps:** `Logging.Step("Put two chairs in the cart")` says what the test does, in the log and in the bug report. `Logging.AddReportSection("Page", () => text)` adds evidence that is only read when the test fails.
 - **Failure hooks:** attach screenshots, response bodies or traces after each failed assertion. The MSTest and NUnit adapters attach files registered with `AddResultFilePath` to the test result. Exceptions from the hook are logged as warnings.
 
 ```csharp
@@ -240,7 +257,7 @@ Assertions.Verify(42, options: new AssertionOptions { LogPassingAssertions = fal
 
 ## Protecting sensitive data in logs
 
-Logs are designed to be pasted into bug reports, so Softly masks the values of names such as `password`, `secret`, `token`, `accessToken`, `client_secret` and `api_key` in URL query strings, connection strings and JSON, and the credentials in `Authorization` headers and bearer tokens, by default. Add your own rules or cap output size with `AssertionOptions`:
+Logs are designed to be pasted into bug reports, so Softly masks the values of names such as `password`, `secret`, `token`, `accessToken`, `client_secret` and `api_key` in URL query strings, connection strings and JSON, the credentials in `Authorization` and cookie headers and in URLs, bearer tokens, JSON web tokens and GitHub tokens, by default. Add your own rules or cap output size with `AssertionOptions`:
 
 ```csharp
 new AssertionOptions

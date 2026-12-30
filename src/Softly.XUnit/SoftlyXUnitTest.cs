@@ -1,5 +1,6 @@
 using Softly.Exceptions;
 using Softly.Logging;
+using System.Reflection;
 using System.Text;
 using Xunit.Abstractions;
 
@@ -73,11 +74,32 @@ public abstract class SoftlyXUnitTest : IDisposable
             }
 
             _writer.Flush();
-            _scope.Log.ThrowIfFailed();
+            _scope.Log.ThrowIfFailed(Describe());
         } finally
         {
             _scope.Dispose();
         }
+    }
+
+    // xUnit v2 does not tell a test its own name. Its output helper knows it in a private field, and without that the class is named.
+    private BugReportInfo Describe()
+    {
+        ITest? test = null;
+        try
+        {
+            test = _output.GetType().GetField("test", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(_output) as ITest;
+        } catch (Exception)
+        {
+            // The report is still useful without the name of the method.
+        }
+
+        var type = GetType().FullName;
+        var method = test?.TestCase?.TestMethod?.Method?.Name;
+        return new BugReportInfo
+        {
+            TestName = TestName ?? test?.DisplayName ?? type,
+            TestCommand = $"dotnet test --filter \"{(method is null ? $"FullyQualifiedName~{type}" : $"FullyQualifiedName={type}.{method}")}\""
+        };
     }
 
     private sealed class OutputWriter(ITestOutputHelper output) : TextWriter

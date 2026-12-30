@@ -37,6 +37,8 @@ public sealed class XUnitAdapterTests : SoftlyXUnitTest
         var exception = Assert.Throws<SoftlyException>(inner.Dispose);
 
         Assert.Contains("inner failure", exception.Message);
+        Assert.Contains("- **Test:** `Softly.XUnit.Tests.XUnitAdapterTests.DisposeThrowsWhenAssertionsFailedAndRestoresThePreviousLog`", exception.Message);
+        Assert.Contains("DisposeThrowsWhenAssertionsFailedAndRestoresThePreviousLog\"", exception.Message);
         Assert.Same(outer, TestLogs.Log);
         inner.Dispose();
     }

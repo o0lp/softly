@@ -7,6 +7,7 @@ This guide expands on the [README quick start](../README.md) with practical guid
 - [Getting started](getting-started.md) — install packages, create a per-test log, and choose a test lifecycle.
 - [Assertions](assertions.md) — fluent and explicit APIs, assertion semantics, and common workflows.
 - [Framework adapters](framework-adapters.md) — MSTest, NUnit, xUnit v2, xUnit v3, and custom integrations.
+- [Bug reports from failed tests](bug-reports.md) — failure output that you can paste into a work item, steps, evidence and copy buttons.
 - [Logging and diagnostics](logging.md) — output options, report files, hooks, and sensitive data handling.
 - [Moving from other assertion libraries](migration.md) — equivalents for MSTest, NUnit, xUnit, FluentAssertions, AwesomeAssertions and Shouldly.
 - [Troubleshooting](troubleshooting.md) — tests that pass when they should fail, missing output and missing locations.

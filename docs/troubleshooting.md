@@ -9,13 +9,17 @@ Check these in order:
 3. **`TakeSummary()` was called.** It removes the assertions from the log, so your code must fail the test itself.
 4. **An asynchronous assertion was not awaited.** Await `EventuallyAsync`, `ThrowsAsync`, `DoesNotThrowAsync` and `ContentContainsAsync`.
 
+## `dotnet test` finds no tests with MSTest
+
+`Softly.MSTest` needs MSTest 4.5.3 or later. Update `MSTest.TestAdapter` and `MSTest.TestFramework`, or the `MSTest` package.
+
 ## "The Softly test log has already been initialized"
 
 A test class inherits from the Softly base class and also calls the lifecycle `Initialize` method. Use one of them.
 
 ## The stack trace points to `Cleanup` or `Dispose`
 
-The test fails once, at the end, so the framework's stack trace shows the adapter. Use the `Location:` line of each failure instead.
+The test fails once, at the end, so the framework's stack trace shows the adapter. Use the line below "Checked at" in the [bug report](bug-reports.md) instead, or the `Location:` line in the log.
 
 ## A failure has no `Location:` line
 

@@ -4,6 +4,25 @@ All notable changes to Softly are documented here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [1.2.0] - unreleased
+
+### Added
+
+- A failed test ends in a bug report that can be pasted into a work item without editing: a title, the steps, expected and actual results, a link to the failed line, the commit, the build and the environment. It is Markdown, and secrets in it are masked. The adapters also write one to the test output when an exception or another assertion fails the test, except with xUnit v2. See [Bug reports from failed tests](docs/bug-reports.md).
+- `BaseLog.Step` describes what a test does, and `BaseLog.AddReportSection` adds evidence that is only read when the test fails.
+- `SOFTLY_BUG_REPORT_FILE` adds every report to a file. With the job summary of GitHub Actions, each report gets a copy button.
+- `BugReport.SetEnvironment` names the tested system, such as its address and version.
+- `BaseLog.ThrowIfFailed(BugReportInfo)`, `BaseLog.WriteBugReport` and `BugReport.Create` for other test frameworks.
+
+### Changed
+
+- The adapters fail a test with the bug report instead of the short list. Set `SOFTLY_BUG_REPORTS=false` to keep the list. `ThrowIfFailed()` without arguments has not changed.
+- The packages link to [softly.o0lp.com](https://softly.o0lp.com).
+
+### Fixed
+
+- Secrets such as `password=...` are masked anywhere in a text, not only in URLs and connection strings. Cookie and API key headers, user names and passwords in URLs, JSON web tokens and GitHub tokens are masked too. In JSON, so are names that end in a sensitive word, such as `userPassword`, and whole lists and objects under such a name.
+
 ## [1.1.1] - 2026-12-26
 
 ### Fixed

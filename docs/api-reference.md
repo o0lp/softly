@@ -57,6 +57,7 @@ See [Assertions.cs](../src/Softly/Assertions.cs) for signatures and XML comments
 | `BaseLog` | Stores assertion entries, writes output, formats reports, and throws on accumulated failures | [BaseLog.cs](../src/Softly/Logging/BaseLog.cs) |
 | `TestLogs` / `TestLogScope` | Associates a per-test log with the current async execution context | [TestLogs.cs](../src/Softly/Logging/TestLogs.cs), [TestLogScope.cs](../src/Softly/Logging/TestLogScope.cs) |
 | `AssertionOptions` | Configures pass output, hard failures, redaction, callbacks, and truncation | [AssertionOptions.cs](../src/Softly/Logging/AssertionOptions.cs) |
+| `BugReport` / `BugReportInfo` | Turns a failed test into a bug report | [BugReport.cs](../src/Softly/Logging/BugReport.cs), [BugReportInfo.cs](../src/Softly/Logging/BugReportInfo.cs) |
 | `SoftlyLogFiles` / `ILogFormatter` | Writes reports and supports custom report formatting | [SoftlyLogFiles.cs](../src/Softly/Logging/SoftlyLogFiles.cs), [ILogFormatter.cs](../src/Softly/Logging/ILogFormatter.cs) |
 | `TextLogFormatter` / `JsonLogFormatter` | Built-in report formats | [TextLogFormatter.cs](../src/Softly/Logging/TextLogFormatter.cs), [JsonLogFormatter.cs](../src/Softly/Logging/JsonLogFormatter.cs) |
 | `AssertionSummary` | Represents counts returned by `TakeSummary` | [AssertionSummary.cs](../src/Softly/AssertionSummary.cs) |
