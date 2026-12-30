@@ -32,6 +32,21 @@ public sealed class LogSafetyAndConcurrencyTests
 
     [TestMethod]
     [TestCategory(TestTrait.Positive)]
+    [DataRow("{\"tokens\":[\"a\",\"b]\"],\"id\":1}", "{\"tokens\":\"***\",\"id\":1}")]
+    [DataRow("{\"password\":{\"value\":\"x\",\"old\":[{\"v\":\"y\\\"}\"}]},\"id\":1}", "{\"password\":\"***\",\"id\":1}")]
+    [DataRow("{\"userPassword\":\"x\",\"api-keys\" : [1, 2]}", "{\"userPassword\":\"***\",\"api-keys\" : \"***\"}")]
+    [DataRow("{\"id\":1,\"credentials\":{\"user\":\"a\",\"pin\":\"12", "{\"id\":1,\"credentials\":\"***\"")]
+    [DataRow("\"{\\\"tokens\\\":[\\\"a\\\"],\\\"secret\\\":{\\\"v\\\":\\\"x\\\"},\\\"id\\\":1}\"", "\"{\\\"tokens\\\":\\\"***\\\",\\\"secret\\\":\\\"***\\\",\\\"id\\\":1}\"")]
+    [DataRow("{\"token\":null,\"token_required\":true,\"secretary\":\"Ann\"}", "{\"token\":null,\"token_required\":true,\"secretary\":\"Ann\"}")]
+    public void ASensitiveListOrObjectIsMaskedAsAWhole(string json, string expected)
+    {
+        var output = Output(_ => TestLogs.Log.Step(json));
+
+        Assert.Contains(expected, output);
+    }
+
+    [TestMethod]
+    [TestCategory(TestTrait.Positive)]
     public void RedactionCanBeDisabledAndCustomised()
     {
         var plain = Output(_ => Assertions.Verify("password=hunter2").Equals("x", "plain"),

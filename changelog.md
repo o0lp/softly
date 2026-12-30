@@ -21,7 +21,7 @@ All notable changes to Softly are documented here. The format follows [Keep a Ch
 
 ### Fixed
 
-- Secrets such as `password=...` are masked anywhere in a text, not only in URLs and connection strings. Cookie and API key headers, user names and passwords in URLs, JSON web tokens and GitHub tokens are masked too.
+- Secrets such as `password=...` are masked anywhere in a text, not only in URLs and connection strings. Cookie and API key headers, user names and passwords in URLs, JSON web tokens and GitHub tokens are masked too. In JSON, so are names that end in a sensitive word, such as `userPassword`, and whole lists and objects under such a name.
 
 ## [1.1.1] - 2026-12-26
 
