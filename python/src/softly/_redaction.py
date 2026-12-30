@@ -15,7 +15,10 @@ _NAMES = (
     r"|id[_-]?token|(?:x-)?api[_-]?key"
 )
 # The names of properties say more, so there it is enough that they end like this.
-_KEYS = r"[\w-]*(?:password|passwd|pwd|secret|token|api[_-]?key)s?|credentials?|pw|(?:proxy-)?authorization"
+_KEYS = (
+    r"[\w-]*(?:password|passwd|pwd|secret|token|api[_-]?key)s?|credentials?|pw"
+    r"|(?:set-)?cookies?|(?:proxy-)?authorization"
+)
 # repr() doubles the backslash before a quote, so any number of them keeps the text going. A text that
 # ends with a backslash can get too much masked, never too little. Possessive, so it can't get slow.
 _DOUBLE_QUOTED = r'"(?:[^"\\]|\\++.)*+(?:"|\Z)'
@@ -53,7 +56,7 @@ _RULES: tuple[tuple[re.Pattern[str], str], ...] = (
     ),
     (
         re.compile(
-            r"((?:^|['\"]|\\n)[<> \t]*(?:(?:set-)?cookie|(?:x-)?api-key)\s*:\s*)[^\r\n]+",
+            r"((?:(?<![\w-])|(?<=\\n))(?:(?:set-)?cookie|(?:x-)?api-key)\s*:\s*)[^\r\n]+",
             _FLAGS | re.MULTILINE,
         ),
         rf"\1{MASK}",
