@@ -1,15 +1,18 @@
 from __future__ import annotations
 
 import ast
+import dataclasses
 import itertools
 import json
 import linecache
 import re
 import sys
-from collections.abc import Callable, Collection, Iterable, Iterator, Mapping
+from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Set
 from contextlib import contextmanager
+from enum import Enum
 from http import HTTPStatus
-from types import FrameType
+from itertools import islice, zip_longest
+from types import FrameType, ModuleType
 from typing import Any, Generic, TypeVar
 
 from ._log import record
@@ -34,6 +37,7 @@ class Check(Generic[T]):
         actual: str | None = None,
         missing: Callable[[], list[object]] | None = None,
         unexpected: Callable[[], list[object]] | None = None,
+        differences: Callable[[], list[str]] | None = None,
     ) -> Check[T]:
         """Run one comparison. One that can't be made, such as 1 < "a", is a failure and not an error."""
         __tracebackhide__ = True
@@ -50,6 +54,8 @@ class Check(Generic[T]):
             for label, difference in (("Missing", missing), ("Unexpected", unexpected)):
                 if difference and (items := difference()):
                     details.append((label, show(items)))
+            if differences and (lines := differences()):
+                details.append(("Differences", "\n".join(lines)))
         record(passed, name, details, self._message)
         return self
 
@@ -69,7 +75,12 @@ class Check(Generic[T]):
     # Any value
 
     def is_equal_to(self, expected: object) -> Check[T]:
-        return self._test("is_equal_to", lambda: self.actual == expected, show(expected))
+        return self._test(
+            "is_equal_to",
+            lambda: self.actual == expected,
+            show(expected),
+            differences=lambda: _list_differences(self.actual, expected),
+        )
 
     def is_not_equal_to(self, expected: object) -> Check[T]:
         return self._test("is_not_equal_to", lambda: self.actual != expected, f"not {show(expected)}")
@@ -285,12 +296,16 @@ class Check(Generic[T]):
     # JSON
 
     def is_equivalent_to(self, expected: object, *, ignore_members: Iterable[str] = ()) -> Check[T]:
-        """Compare dictionaries and lists, without some members at any depth. Case of a name doesn't count."""
+        """Compare what objects, dictionaries and lists hold, without some members at any depth.
+
+        The case of an ignored name doesn't count. The objects can be of different types.
+        """
         ignored = {name.lower() for name in ignore_members}
         return self._test(
             "is_equivalent_to",
-            lambda: _strip(self.actual, ignored) == _strip(expected, ignored),
+            lambda: _to_data(self.actual, ignored) == _to_data(expected, ignored),
             show(expected),
+            differences=lambda: _list_differences(self.actual, expected, ignored),
         )
 
     def is_json_equivalent_to(self, expected: str, *, ignore_members: Iterable[str] = ()) -> Check[T]:
@@ -298,8 +313,9 @@ class Check(Generic[T]):
         ignored = {name.lower() for name in ignore_members}
         return self._test(
             "is_json_equivalent_to",
-            lambda: _strip(json.loads(self._text()), ignored) == _strip(json.loads(expected), ignored),
+            lambda: _to_data(json.loads(self._text()), ignored) == _to_data(json.loads(expected), ignored),
             show(expected),
+            differences=lambda: _list_differences(json.loads(self._text()), json.loads(expected), ignored),
         )
 
     # HTTP: a number, an http.HTTPStatus, or a response of requests, httpx, aiohttp, urllib or Playwright
@@ -417,16 +433,63 @@ def _without(items: Iterable[object], others: Iterable[object]) -> list[object]:
     return left
 
 
-def _strip(value: object, ignored: set[str]) -> object:
-    if isinstance(value, Mapping):
+def _to_data(value: object, ignored: Set[str] = frozenset()) -> object:
+    """Turn objects into dictionaries, at any depth and without the ignored members."""
+    if (members := _members_of(value)) is not None:
         return {
-            k: _strip(v, ignored)
-            for k, v in value.items()
+            k: _to_data(v, ignored)
+            for k, v in members.items()
             if not (isinstance(k, str) and k.lower() in ignored)
         }
     if isinstance(value, (list, tuple)):
-        return [_strip(item, ignored) for item in value]
+        return [_to_data(item, ignored) for item in value]
     return value
+
+
+def _members_of(value: object) -> Mapping[Any, object] | None:
+    """The parts of an object, or None for what is a value of its own, such as a date."""
+    if isinstance(value, Mapping):
+        return value
+    if isinstance(value, type):
+        return None
+    if dataclasses.is_dataclass(value):
+        return {
+            field.name: getattr(value, field.name) for field in dataclasses.fields(value) if field.compare
+        }
+    if isinstance(value, tuple) and hasattr(value, "_fields"):  # a named tuple
+        return dict(zip(value._fields, value, strict=True))
+    # An object without a comparison of its own only equals itself, which says nothing about what it holds.
+    is_plain = type(value).__eq__ is object.__eq__ and not callable(value)
+    if (is_plain or hasattr(type(value), "__pydantic_fields__")) and not isinstance(
+        value, (Enum, ModuleType, BaseException)
+    ):
+        return getattr(value, "__dict__", None)
+    return None
+
+
+MAX_DIFFERENCES = 10
+_MISSING = object()
+
+
+def _list_differences(actual: object, expected: object, ignored: Set[str] = frozenset()) -> list[str]:
+    actual, expected = _to_data(actual, ignored), _to_data(expected, ignored)
+    if not isinstance(actual, (dict, list)) or type(actual) is not type(expected):
+        return []
+    lines = list(islice(_find_differences(actual, expected, "$"), MAX_DIFFERENCES + 1))
+    return lines if len(lines) <= MAX_DIFFERENCES else [*lines[:-1], "... more differences not shown"]
+
+
+def _find_differences(actual: object, expected: object, path: str) -> Iterator[str]:
+    if isinstance(actual, dict) and isinstance(expected, dict):
+        for key in sorted({**expected, **actual}, key=str):
+            name = f"{path}.{key}"
+            yield from _find_differences(actual.get(key, _MISSING), expected.get(key, _MISSING), name)
+    elif isinstance(actual, list) and isinstance(expected, list):
+        for index, (left, right) in enumerate(zip_longest(actual, expected, fillvalue=_MISSING)):
+            yield from _find_differences(left, right, f"{path}[{index}]")
+    elif not actual == expected:
+        wanted, found = ("<missing>" if item is _MISSING else show(item) for item in (expected, actual))
+        yield f"{path}: expected {wanted}, actual {found}"
 
 
 def _source_of_argument(frame: FrameType) -> str | None:

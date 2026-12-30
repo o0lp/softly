@@ -48,6 +48,8 @@ _RULES: tuple[tuple[re.Pattern[str], str], ...] = (
         re.compile(rf"((?<![\w-])(?:{_KEYS})=)(?:{_STRING}|{_NUMBER})", _FLAGS),
         rf"\1'{MASK}'",
     ),
+    # $.user.password: expected '...', actual '...', in the list of differences
+    (re.compile(rf"(\.(?:{_KEYS})(?:[.\[][^\s:]*)?: expected )[^\r\n]+", _FLAGS), rf"\1{MASK}"),
     (
         re.compile(
             r"(\b(?:proxy-)?authorization\s*[:=]\s*(?:basic|bearer|digest|negotiate)\s+)[^\r\n'\"]+", _FLAGS

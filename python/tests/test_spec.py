@@ -79,6 +79,16 @@ BUILD = {
 
 
 @pytest.mark.parametrize(
+    "case", json.loads((SPEC / "differences.json").read_text("utf-8")), ids=lambda case: case["name"]
+)
+def test_differences(case):
+    with pytest.raises(softly.SoftlyError) as caught, soft_scope() as log:
+        verify(case["actual"]).is_equivalent_to(case["expected"], ignore_members=case.get("ignore", []))
+    assert dict(log.failures[0].details)["Differences"].split("\n") == case["differences"]
+    assert "\n".join(case["differences"]) in str(caught.value)
+
+
+@pytest.mark.parametrize(
     "case", json.loads((SPEC / "reports.json").read_text("utf-8")), ids=lambda case: case["name"]
 )
 def test_report(case, monkeypatch):

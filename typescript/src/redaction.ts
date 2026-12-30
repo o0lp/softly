@@ -38,6 +38,8 @@ const RULES: readonly [RegExp, string][] = [
     // Header lists: [ 'Authorization', '...' ]
     [new RegExp(String.raw`(\[\s?'(?:${KEYS})',\s*)${TEXT}`, "gi"), `$1'${MASK}'`],
     [new RegExp(String.raw`((?<![\w-])(?:${KEYS})=)(?:${TEXT}|${NUMBER})`, "gi"), `$1'${MASK}'`],
+    // $.user.password: expected '...', actual '...', in the list of differences
+    [new RegExp(String.raw`(\.(?:${KEYS})(?:[.\[][^\s:]*)?: expected )[^\r\n]+`, "gi"), `$1${MASK}`],
     [/(\b(?:proxy-)?authorization\s*[:=]\s*(?:basic|bearer|digest|negotiate)\s+)[^\r\n'"`]+/gi, `$1${MASK}`],
     [/((?:(?<![\w-])|(?<=\\n))(?:(?:set-)?cookie|(?:x-)?api-key)\s*:\s*)[^\r\n]+/gi, `$1${MASK}`],
     // https://user:password@host

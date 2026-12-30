@@ -130,6 +130,27 @@ test("text can ignore case, and a pattern can be used again", () => {
     passes(() => verify("a1").matches(pattern).matches(pattern));
 });
 
+test("a list or an object says where it differs", () => {
+    const differences = (run: () => unknown) => fails(run)["Differences"];
+    assert.equal(
+        differences(() => verify([1, "b"]).isEqualTo([1, "a", { c: 1 }])),
+        "$[1]: expected 'a', actual 'b'\n$[2]: expected { c: 1 }, actual <missing>",
+    );
+    assert.equal(
+        differences(() => verify('{"a":1}').isJsonEquivalentTo('{"b":1}')),
+        "$.a: expected <missing>, actual 1\n$.b: expected 1, actual <missing>",
+    );
+    const many = Array.from({ length: 12 }, (_, index) => index);
+    assert.match(
+        differences(() => verify(many).isEqualTo(many.map((item) => item + 1))) ?? "",
+        /\$\[9\].*\n\.\.\. more differences not shown$/,
+    );
+    assert.equal(
+        differences(() => verify([1]).isEqualTo("a")),
+        undefined,
+    );
+});
+
 test("equivalent objects can leave out members", () => {
     class Order {
         id = 1;

@@ -4,6 +4,10 @@ All notable changes to Softly are documented here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Security
+
+- When two objects differ, the list of differences no longer shows the values of names such as `password` and `token`. The rest of the report masked them already.
+
 ## [1.2.0] - unreleased
 
 ### Added

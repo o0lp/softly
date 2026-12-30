@@ -189,6 +189,20 @@ class SoftlyTest {
     }
 
     @Test
+    void listsAndObjectsSayWhereTheyDiffer() {
+        var text = fails(() -> verify(List.of(1, "b")).isEqualTo(List.of(1, "a", 3)))
+                .getOrDefault("Differences", "");
+        assertTrue(text.contains("$[1]: expected \"a\", actual \"b\"\n$[2]: expected 3, actual <missing>"), text);
+        text = fails(() -> verify("{\"a\":1}").isJsonEquivalentTo("{\"b\":1}")).getOrDefault("Differences", "");
+        assertTrue(text.contains("$.a: expected <missing>, actual 1\n$.b: expected 1, actual <missing>"), text);
+        var many = Collections.nCopies(12, 1);
+        text = fails(() -> verify(many).isEqualTo(Collections.nCopies(12, 2))).getOrDefault("Differences", "");
+        assertTrue(text.contains("$[9]: expected 2, actual 1\n... more differences not shown"), text);
+        text = fails(() -> verify(List.of(1)).isEqualTo("a")).getOrDefault("Differences", "");
+        assertEquals("", text);
+    }
+
+    @Test
     void equivalentObjectsCanLeaveOutMembers() {
         var order = new Plain(1, new User("Ann", "a"));
         passes(() -> verify(order)

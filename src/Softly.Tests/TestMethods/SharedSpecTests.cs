@@ -49,6 +49,21 @@ public sealed class SharedSpecTests
         }
     }
 
+    [TestMethod]
+    public void DifferencesAreListedAndHaveNoSecrets()
+    {
+        using var document = Read("differences.json");
+        foreach (var item in document.RootElement.EnumerateArray())
+        {
+            var log = new BaseLog(output: TextWriter.Null);
+            var ignored = item.TryGetProperty("ignore", out var names) ? Strings(names) : [];
+            Assertions.Verify((object)item.GetProperty("actual"), log).IsEquivalentTo(item.GetProperty("expected"), "value", ignored);
+
+            var report = log.ToReport().ReplaceLineEndings("\n");
+            Assert.Contains($"Differences:\n{string.Join('\n', Strings(item.GetProperty("differences")))}\n", report);
+        }
+    }
+
     /// <summary>Fails when a check is added here without deciding what the other languages do.</summary>
     [TestMethod]
     public void EveryFluentCheckIsListed()

@@ -4,6 +4,8 @@ import http
 import re
 import threading
 import time
+from dataclasses import dataclass
+from fractions import Fraction
 
 import pytest
 
@@ -93,6 +95,42 @@ def test_differences_of_lists_are_named():
     (failure,) = failures_of(lambda: verify([1, 2]).has_same_items_as([2, 3]))
     assert dict(failure.details)["Missing"] == "[3]"
     assert dict(failure.details)["Unexpected"] == "[1]"
+
+
+def test_lists_and_objects_say_where_they_differ():
+    def differences(check):
+        return dict(failures_of(check)[0].details).get("Differences")
+
+    assert differences(lambda: verify([1, "b"]).is_equal_to([1, "a", 3])) == (
+        "$[1]: expected 'a', actual 'b'\n$[2]: expected 3, actual <missing>"
+    )
+    assert differences(lambda: verify('{"a": 1}').is_json_equivalent_to('{"b": 1}')) == (
+        "$.a: expected <missing>, actual 1\n$.b: expected 1, actual <missing>"
+    )
+    many = differences(lambda: verify([1] * 12).is_equal_to([2] * 12))
+    assert many.endswith("$[9]: expected 2, actual 1\n... more differences not shown")
+    assert differences(lambda: verify([1]).is_equal_to("a")) is None
+
+
+def test_objects_are_compared_by_what_they_hold():
+    @dataclass
+    class Line:
+        id: int
+        item: str
+
+    class Order:
+        def __init__(self, number, *lines):
+            self.number, self.lines = number, list(lines)
+
+    order = Order(1, Line(1, "tea"))
+    with soft_scope():
+        verify(order).is_equivalent_to(Order(1, Line(1, "tea")))
+        verify(order).is_equivalent_to(Order(1, Line(2, "tea")), ignore_members=["ID"])
+        verify(order).is_equivalent_to({"number": 1, "lines": [{"id": 1, "item": "tea"}]})
+        verify(Fraction(1, 2)).is_equivalent_to(Fraction(1, 2))
+    assert "$.lines[0].item: expected 'cup', actual 'tea'" in str(
+        failures_of(lambda: verify(order).is_equivalent_to(Order(1, Line(1, "cup"))))[0].details
+    )
 
 
 def test_other_checks():

@@ -13,6 +13,7 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import java.util.stream.BaseStream;
+import java.util.stream.Stream;
 
 /**
  * Checks on one value. Each records its result and returns this object, so they can be chained.
@@ -47,7 +48,7 @@ public final class Check<T> {
                 show(expected),
                 () -> Values.isEqual(actual, expected),
                 show(actual),
-                () -> explainEqual(expected));
+                () -> join(explainEqual(expected), listDifferences(actual, expected, Set.of())));
     }
 
     /**
@@ -533,7 +534,9 @@ public final class Check<T> {
                 "isEquivalentTo",
                 show(expected),
                 () -> Values.isEqual(
-                        Values.toData(actual, lower(ignoredMembers)), Values.toData(expected, lower(ignoredMembers))));
+                        Values.toData(actual, lower(ignoredMembers)), Values.toData(expected, lower(ignoredMembers))),
+                null,
+                () -> listDifferences(actual, expected, lower(ignoredMembers)));
     }
 
     /**
@@ -549,7 +552,9 @@ public final class Check<T> {
                 show(expected),
                 () -> Values.isEqual(
                         Values.toData(Json.parse(text()), lower(ignoredMembers)),
-                        Values.toData(Json.parse(expected), lower(ignoredMembers))));
+                        Values.toData(Json.parse(expected), lower(ignoredMembers))),
+                null,
+                () -> listDifferences(Json.parse(text()), Json.parse(expected), lower(ignoredMembers)));
     }
 
     /**
@@ -743,6 +748,15 @@ public final class Check<T> {
             if (namesAndItems[index + 1] instanceof List<?> items && !items.isEmpty())
                 details.add(new Failure.Detail(namesAndItems[index].toString(), show(items)));
         return details;
+    }
+
+    private static List<Failure.Detail> listDifferences(Object actual, Object expected, Set<String> ignored) {
+        var lines = Differences.list(actual, expected, ignored);
+        return lines.isEmpty() ? List.of() : List.of(new Failure.Detail("Differences", String.join("\n", lines)));
+    }
+
+    private static List<Failure.Detail> join(List<Failure.Detail> some, List<Failure.Detail> others) {
+        return Stream.concat(some.stream(), others.stream()).toList();
     }
 
     /** An object without equals only equals itself, which nobody can see in the report. */

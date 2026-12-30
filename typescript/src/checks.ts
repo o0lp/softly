@@ -28,18 +28,26 @@ export class Check<T = unknown> {
         name: string,
         expected: string,
         test: () => boolean,
-        more: { actual?: string | undefined; missing?: () => unknown[]; unexpected?: () => unknown[] } = {},
+        more: {
+            actual?: string | undefined;
+            missing?: () => unknown[];
+            unexpected?: () => unknown[];
+            differences?: () => string[];
+        } = {},
     ): this {
         let passed = false;
         const details: [string, string][] = [];
         try {
             passed = test();
-            if (!passed)
+            if (!passed) {
                 for (const [label, items] of [
                     ["Missing", more.missing?.()],
                     ["Unexpected", more.unexpected?.()],
                 ] as const)
                     if (items?.length) details.push([label, show(items)]);
+                const differences = more.differences?.();
+                if (differences?.length) details.push(["Differences", differences.join("\n")]);
+            }
         } catch (error) {
             details.push(["Reason", `The check could not be made: ${error}`]);
         }
@@ -86,7 +94,9 @@ export class Check<T = unknown> {
 
     /** Compares the content of lists and objects, also of nested ones. */
     isEqualTo(expected: unknown): this {
-        return this.#test("isEqualTo", show(expected), () => isEqual(this.#actual, expected));
+        return this.#test("isEqualTo", show(expected), () => isEqual(this.#actual, expected), {
+            differences: () => listDifferences(this.#actual, expected),
+        });
     }
 
     isNotEqualTo(expected: unknown): this {
@@ -344,16 +354,22 @@ export class Check<T = unknown> {
      */
     isEquivalentTo(expected: unknown, { ignoreMembers = [] }: IgnoreMembers = {}): this {
         const ignored = lower(ignoreMembers);
-        return this.#test("isEquivalentTo", show(expected), () =>
-            isEqual(strip(this.#actual, ignored), strip(expected, ignored)),
+        return this.#test(
+            "isEquivalentTo",
+            show(expected),
+            () => isEqual(strip(this.#actual, ignored), strip(expected, ignored)),
+            { differences: () => listDifferences(this.#actual, expected, ignored) },
         );
     }
 
     /** Compares two JSON texts by content. Spaces and the order of properties don't count. */
     isJsonEquivalentTo(expected: string, { ignoreMembers = [] }: IgnoreMembers = {}): this {
         const ignored = lower(ignoreMembers);
-        return this.#test("isJsonEquivalentTo", show(expected), () =>
-            isEqual(strip(JSON.parse(this.#text()), ignored), strip(JSON.parse(expected), ignored)),
+        return this.#test(
+            "isJsonEquivalentTo",
+            show(expected),
+            () => isEqual(strip(JSON.parse(this.#text()), ignored), strip(JSON.parse(expected), ignored)),
+            { differences: () => listDifferences(JSON.parse(this.#text()), JSON.parse(expected), ignored) },
         );
     }
 
@@ -614,6 +630,47 @@ function strip(value: unknown, ignored: ReadonlySet<string>): unknown {
             .filter(([name, item]) => item !== undefined && !ignored.has(name.toLowerCase()))
             .map(([name, item]) => [name, strip(item, ignored)]),
     );
+}
+
+const MAX_DIFFERENCES = 10;
+const MISSING = Symbol("missing");
+
+function listDifferences(
+    actual: unknown,
+    expected: unknown,
+    ignored: ReadonlySet<string> = new Set(),
+): string[] {
+    const [found, wanted] = [strip(actual, ignored), strip(expected, ignored)];
+    const areLists = Array.isArray(found) && Array.isArray(wanted);
+    if (!areLists && !(isPlain(found) && isPlain(wanted))) return [];
+    const lines: string[] = [];
+    findDifferences(found, wanted, "$", lines);
+    return lines.length > MAX_DIFFERENCES
+        ? [...lines.slice(0, MAX_DIFFERENCES), "... more differences not shown"]
+        : lines;
+}
+
+function findDifferences(actual: unknown, expected: unknown, path: string, lines: string[]): void {
+    if (lines.length > MAX_DIFFERENCES || isEqual(actual, expected)) return;
+    if (Array.isArray(actual) && Array.isArray(expected)) {
+        for (let index = 0; index < Math.max(actual.length, expected.length); index++)
+            findDifferences(
+                index < actual.length ? actual[index] : MISSING,
+                index < expected.length ? expected[index] : MISSING,
+                `${path}[${index}]`,
+                lines,
+            );
+    } else if (isPlain(actual) && isPlain(expected)) {
+        const get = (from: Record<string, unknown>, name: string) =>
+            Object.hasOwn(from, name) ? from[name] : MISSING;
+        for (const name of [...new Set([...Object.keys(expected), ...Object.keys(actual)])].sort())
+            findDifferences(get(actual, name), get(expected, name), `${path}.${name}`, lines);
+    } else {
+        const [wanted, found] = [expected, actual].map((item) =>
+            item === MISSING ? "<missing>" : show(item),
+        );
+        lines.push(`${path}: expected ${wanted}, actual ${found}`);
+    }
 }
 
 function statusOf(value: unknown): number | undefined {

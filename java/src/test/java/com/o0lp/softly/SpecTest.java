@@ -132,6 +132,20 @@ class SpecTest {
                         })));
     }
 
+    @TestFactory
+    Stream<DynamicTest> differences() {
+        return SpecTest.<List<Map<String, Object>>>read("differences").stream()
+                .map(item -> DynamicTest.dynamicTest((String) item.get("name"), () -> {
+                    List<String> ignored = get(item, "ignore", List.of());
+                    List<String> lines = get(item, "differences", List.of());
+                    var error = failuresOf(() -> Softly.verify(item.get("actual"))
+                            .isEquivalentTo(item.get("expected"), ignored.toArray(String[]::new)));
+                    assertTrue(
+                            error.getMessage().contains("\nDifferences: " + String.join("\n", lines) + "\n"),
+                            error::getMessage);
+                }));
+    }
+
     private record Holder(String text) {}
 
     private static SoftlyError failuresOf(Runnable run) {

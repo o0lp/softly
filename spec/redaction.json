@@ -28,7 +28,10 @@
     "{\"password\":{\"value\":\"x\",\"old\":[{\"v\":\"y\\\"}\"}],\"last\":\"LEAK\"},\"id\":1}",
     "{\"id\":1,\"credentials\":{\"user\":\"a\",\"pin\":\"LEAK",
     "{\"body\":\"{\\\"tokens\\\":[\\\"LEAK\\\"],\\\"secret\\\":{\\\"v\\\":\\\"LEAK\\\"}}\"}",
-    "{\"pwd\":\"LEAK\\\"LEAK\"}"
+    "{\"pwd\":\"LEAK\\\"LEAK\"}",
+    "$.user.password: expected \"a LEAK\", actual \"b\"",
+    "$.name: expected 1, actual 2\n$.api-keys[1]: expected \"a\", actual \"LEAK\"",
+    "[0].Token.value: expected 1, actual \"LEAK\""
   ],
   "readable": [
     "bearer authentication is required",
@@ -36,6 +39,7 @@
     "{\"token\":null,\"token_required\":true,\"secretary\":\"Ann\"}",
     "https://example.test/items?page=1&sort=name",
     "passwordless=true",
+    "$.name: expected \"Ann\", actual \"Bob\"",
     "> Authorization: [REDACTED]"
   ]
 }

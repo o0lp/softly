@@ -104,7 +104,7 @@ add_report_section("Last response", lambda: response.text)
 | Text | `contains_text`, `does_not_contain_text`, `starts_with_text`, `ends_with_text`, `matches`, `does_not_match` |
 | Collections | `has_count`, `is_empty`, `is_not_empty`, `contains_value`, `does_not_contain_value`, `contains_all`, `has_same_items_as`, `has_no_duplicates`, `is_in_order`, `is_in_descending_order`, `all_satisfy`, `any_satisfy`, `none_satisfy` |
 | Dictionaries | `has_key`, `does_not_have_key`, `has_entry` |
-| JSON | `is_equivalent_to` and `is_json_equivalent_to`, both with `ignore_members=["id"]` |
+| Objects and JSON | `is_equivalent_to` and `is_json_equivalent_to`, both with `ignore_members=["id"]` |
 | HTTP | `has_status`, `is_success_status`, `is_client_error_status`, `is_server_error_status`, `is_ok`, `is_created`, `is_no_content`, `is_bad_request`, `is_unauthorized`, `is_forbidden`, `is_not_found` |
 
 The HTTP checks take a number or any response with a `status_code` or a `status`, such as those of requests, httpx and Playwright.

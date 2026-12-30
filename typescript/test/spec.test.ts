@@ -52,6 +52,14 @@ for (const text of readable)
         assert(failuresOf(() => verify(text).isEqualTo("something else")).message.includes(text));
     });
 
+for (const { name, actual, expected, ignore = [], differences } of read("differences"))
+    test(`differences: ${name}`, () => {
+        const { message } = failuresOf(() =>
+            verify(actual).isEquivalentTo(expected, { ignoreMembers: ignore }),
+        );
+        assert(message.includes(`\nDifferences: ${differences.join("\n")}\n`), message);
+    });
+
 test("every check of C# has an answer, and every name exists", () => {
     assert.deepEqual(
         [...Object.keys(names), ...Object.keys(instead), ...notYet].sort(),

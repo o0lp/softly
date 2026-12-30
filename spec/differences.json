@@ -1,0 +1,27 @@
+[
+  {
+    "name": "members at any depth, in the order of the alphabet",
+    "actual": { "total": 10, "id": 1, "items": [{ "price": 4 }, { "price": 6 }] },
+    "expected": { "id": 1, "items": [{ "price": 4 }, { "price": 7 }], "total": 11 },
+    "differences": ["$.items[1].price: expected 7, actual 6", "$.total: expected 11, actual 10"]
+  },
+  {
+    "name": "ignored members are not in it",
+    "actual": { "id": 1, "total": 10 },
+    "expected": { "id": 2, "total": 11 },
+    "ignore": ["ID"],
+    "differences": ["$.total: expected 11, actual 10"]
+  },
+  {
+    "name": "a list",
+    "actual": [1, 5, 3],
+    "expected": [1, 2, 3],
+    "differences": ["$[1]: expected 2, actual 5"]
+  },
+  {
+    "name": "a secret",
+    "actual": { "password": 111, "tokens": [222], "total": 1 },
+    "expected": { "password": 333, "tokens": [444], "total": 2 },
+    "differences": ["$.password: expected ***", "$.tokens[0]: expected ***", "$.total: expected 2, actual 1"]
+  }
+]

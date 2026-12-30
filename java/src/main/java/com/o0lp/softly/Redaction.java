@@ -46,6 +46,8 @@ final class Redaction {
             Rule.of(
                     "((?:(?<![\\w-])(?:" + KEYS + ")|'(?:" + KEYS + ")')(?::\\s|=))(?:" + TEXT + "|" + NUMBER + ")",
                     "$1\"" + MASK + "\""),
+            // $.user.password: expected "...", actual "...", in the list of differences
+            Rule.of("(\\.(?:" + KEYS + ")(?:[.\\[][^\\s:]*+)?: expected )[^\\r\\n]++", "$1" + MASK),
             Rule.of(
                     "(\\b(?:proxy-)?authorization\\s*[:=]\\s*(?:basic|bearer|digest|negotiate)\\s+)[^\\r\\n'\"`]+",
                     "$1" + MASK),
