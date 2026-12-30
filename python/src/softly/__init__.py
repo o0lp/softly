@@ -10,6 +10,7 @@ from ._log import (
     add_report_section,
     configure,
     current_log,
+    reports_enabled,
     soft_scope,
     step,
 )
@@ -23,6 +24,7 @@ __all__ = [
     "add_report_section",
     "configure",
     "current_log",
+    "reports_enabled",
     "set_environment",
     "soft_scope",
     "step",

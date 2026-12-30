@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import os
 import re
+import sys
 import traceback
 from collections.abc import Callable, Iterable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from itertools import groupby
@@ -110,12 +112,31 @@ def add_to_file(path: str, report: str) -> None:
     fence = _fence(report)
     title = report.splitlines()[0].lstrip("# ")
     data = f"### {title}\n\n{fence}markdown\n{report}\n{fence}\n\n".encode()
-    # One write at the end of the file, because the workers of a test run share it.
     file = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT | getattr(os, "O_BINARY", 0), 0o644)
     try:
-        os.write(file, data)
+        with _only_writer(file):
+            os.write(file, data)
     finally:
         os.close(file)
+
+
+@contextmanager
+def _only_writer(file: int) -> Iterator[None]:
+    """The workers of a test run share the file. Only Windows needs a lock to add to its end one by one."""
+    if sys.platform != "win32":
+        yield
+        return
+    import msvcrt
+
+    def lock(mode: int) -> None:
+        os.lseek(file, 0x7FFFFFFF, os.SEEK_SET)  # A place that no report reaches.
+        msvcrt.locking(file, mode, 1)
+
+    lock(msvcrt.LK_LOCK)  # Waits up to ten seconds.
+    try:
+        yield
+    finally:
+        lock(msvcrt.LK_UNLCK)
 
 
 def is_enabled(setting: bool | None) -> bool:

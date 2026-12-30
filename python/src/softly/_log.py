@@ -277,6 +277,7 @@ def configure(**changes: Any) -> Options:
 
 
 def reports_enabled() -> bool:
+    """Whether a failed pytest test gets a bug report. A tool can then skip collecting evidence for one."""
     return _bug_report.is_enabled(_options.bug_reports)
 
 
