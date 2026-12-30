@@ -158,7 +158,7 @@ class RunnersTest {
         Softly.configure(it -> it.bugReports(false));
         var errors = runJupiter();
         assertContains(
-                errors.get("failsTwice()").getMessage(),
+                errors.get("failsTwice()").getMessage().replace('\\', '/'),
                 "[FAIL]\nAssertion #2: isEqualTo\nExpected: 108\nActual: 100\nLocation: src/test/java/");
         assertEquals(0, errors.get("onlyStops()").getSuppressed().length);
         assertContains(errors.get("stops()").getSuppressed()[0].getMessage(), "[FAIL]");
