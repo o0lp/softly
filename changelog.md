@@ -4,7 +4,7 @@ All notable changes to Softly are documented here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
-## [1.2.1] - unreleased
+## [1.2.1] - 2026-12-30
 
 ### Security
 

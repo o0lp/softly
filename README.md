@@ -12,6 +12,8 @@ Soft assertions for .NET test automation. Softly records every assertion failure
 
 **[Website and guides](https://softly.o0lp.com)**
 
+Also for [Python](https://github.com/o0lp/softly/tree/main/python) (`pip install softly`) and [TypeScript](https://github.com/o0lp/softly/tree/main/typescript) (`npm install --save-dev @o0lp/softly`), with the same checks and the same bug report. This page is about .NET.
+
 > **Support Softly.** Softly is free and MIT licensed. If it saves your team time, please consider [sponsoring on GitHub](https://github.com/sponsors/o0lp) or [buying me a coffee](https://buymeacoffee.com/greggismonb). Sponsorship funds maintenance, new assertions and faster issue response.
 
 ```csharp
