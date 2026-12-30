@@ -6,6 +6,7 @@ Items follow the [backlog standard](https://github.com/o0lp/o0lp-site/blob/main/
 ## Failure output
 
 - [ ] **Failures that can be pasted into a bug (Output).** Asked for by the owner on 2026-12-30: the output of a build should be the best there is, and fit in a work item without editing. Built for 1.2.0. Acceptance criteria: with MSTest, NUnit, xUnit v2 and xUnit v3, the message of a failed test holds the title, steps, expected and actual results, line, commit, build and environment, without a secret (checked on 2026-12-30 with a sample project for each); GitHub shows a copy button in a real job summary (not checked yet); 1.2.0 is on nuget.org (checked on 2026-12-30).
+- [ ] **A bug report when an own cleanup fails in MSTest (C#).** MSTest leaves out the cleanup of the base class when a `[TestCleanup]` of the test class throws an error, so the failed checks are only in the output of the test, without the bug report. Found on 2026-12-30 with 1.2.0. NUnit, pytest, Vitest, Jest and node:test were checked, and have the report. Acceptance criteria: the failure of such a test has its report; a test fails without the change.
 
 ## Packages and documentation
 
