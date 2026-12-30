@@ -22,6 +22,9 @@ internal static class LogSanitizer
     private static readonly Regex HeaderLines = new("(?<![\\w-])((?:(?:set-)?cookie|(?:x-)?api-key)\\s*:\\s*)[^\\r\\n]+", Flags, Timeout);
     private static readonly Regex UrlCredentials = new("(?<=://)[^/\\s:@]+:[^/\\s@]+(?=@)", Flags, Timeout);
 
+    // A line below "Differences:", such as $.user.password: expected "a", actual "b".
+    private static readonly Regex Differences = new($"(\\.(?:{JsonNames})(?:[.\\[][^\\r\\n]*?)?: expected )[^\\r\\n]+", Flags, Timeout);
+
     // Tokens that are recognizable wherever they are: JSON web tokens and those of GitHub.
     private static readonly Regex KnownTokens = new("\\b(?:eyJ[a-z0-9_-]{8,}\\.[a-z0-9_-]{8,}\\.[a-z0-9_-]*|gh[pousr]_[a-z0-9]{20,}|github_pat_[a-z0-9_]{20,})", Flags, Timeout);
 
@@ -42,6 +45,7 @@ internal static class LogSanitizer
             try
             {
                 text = QueryParameters.Replace(text, $"$1{Mask}");
+                text = Differences.Replace(text, $"$1{Mask}");
                 text = JsonProperties.Replace(text, $"$1\"{Mask}\"");
                 text = EscapedJsonProperties.Replace(text, $"$1{Mask}");
                 text = EscapedNestedJson.Replace(text, $"$1\\\"{Mask}\\\"");
