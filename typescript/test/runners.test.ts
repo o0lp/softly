@@ -66,6 +66,15 @@ describe("runners", { concurrency: true }, () => {
         has(await run(bin("vitest", "vitest.mjs"), ...args), "1 failed | 4 skipped");
     });
 
+    test("Vitest without isolation", async () => {
+        // Then all files share the modules of a package, and each still needs its hooks.
+        const args = ["run", "-c", "test/runners/shared/vitest.config.ts", "--no-isolate", "--maxWorkers=1"];
+        const output = await run(bin("vitest", "vitest.mjs"), ...args);
+        has(output, "2 failed (2)");
+        has(reportOf(output, "one > is soft"), "## Failure 2 of 2");
+        has(reportOf(output, "two > is soft"), "## Failure 2 of 2");
+    });
+
     test("Jest", async () => {
         const output = await run(bin("jest", "bin/jest.js"), "-c", "test/runners/jest.config.cjs");
         has(output, "2 failed, 1 passed", "exit code 1");

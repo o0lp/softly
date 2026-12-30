@@ -27,7 +27,10 @@
     "./jest": "./dist/jest.js",
     "./node": "./dist/node.js",
     "./playwright": "./dist/playwright.js",
-    "./vitest": "./dist/esm/vitest.js"
+    "./vitest": {
+      "types": "./dist/esm/vitest.d.ts",
+      "default": "./dist/esm/vitest.mts"
+    }
   },
   "files": [
     "dist"
