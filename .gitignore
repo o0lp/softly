@@ -14,3 +14,13 @@ coverage.cobertura.xml
 coverage.*.cobertura.xml
 TestResults/
 artifacts/
+
+# Python
+__pycache__/
+*.egg-info/
+python/dist/
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage

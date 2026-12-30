@@ -1,0 +1,24 @@
+{
+  "secret": "LEAK",
+  "masked": [
+    "{\"accessToken\":\"LEAK\"}",
+    "{\"clientSecret\": \"LEAK\", \"id_token\":\"LEAK\"}",
+    "{\"Authorization\":\"Basic LEAK\"}",
+    "{\"body\":\"{\\\"password\\\":\\\"LEAK\\\"}\"}",
+    "Authorization: Basic LEAK==",
+    "sent Bearer LEAKabc.123.xyz",
+    "Server=db; Password=LEAK;",
+    "password=LEAK&user=a",
+    "https://example.test/items?page=1&api_key=LEAK&token=LEAK",
+    "https://example.test/?x-api-key=LEAK",
+    "Proxy-Authorization: Bearer LEAK",
+    "{\"pwd\":\"LEAK\\\"LEAK\"}"
+  ],
+  "readable": [
+    "bearer authentication is required",
+    "The password is too short",
+    "{\"tokens\":3,\"user\":\"ann\"}",
+    "https://example.test/items?page=1&sort=name",
+    "passwordless=true"
+  ]
+}

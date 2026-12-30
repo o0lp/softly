@@ -17,6 +17,13 @@ dotnet test Softly.slnx -c Release       # needs the .NET 8, 9, 10 and 11 runtim
 dotnet pack Softly.slnx -c Release -o artifacts
 ```
 
+After a change in `python/` or `spec/`, in the `python` folder:
+
+```sh
+pip install -e . --group dev
+ruff format --check && ruff check && mypy && pytest
+```
+
 ## Layout
 
 | Path | Contents |
@@ -26,6 +33,20 @@ dotnet pack Softly.slnx -c Release -o artifacts
 | `src/*.Tests`, `src/Softly.TestCases` | Tests, and the scenario catalog the suites share |
 | `tests/PackageConsumer` | Smoke test that installs the packed packages |
 | `docs` | User guides |
+| `python` | Softly for Python, with its own version and README. Not released yet. |
+| `spec` | The checks and cases that every language must pass |
+
+## Keeping the languages in sync
+
+Softly exists for C# and Python, and more languages follow. A user must get the same checks, the same results, the same masking of secrets and the same report in each. Read [spec/README.md](spec/README.md) before you change behavior in any of them.
+
+1. **Start in `spec/`.** Add the case for a new check, a changed rule or a bug there first. The tests of every language read it, so they fail until each language does it.
+2. **Change every language in the same pull request.** If one has to wait, put the check in its `notYet` in `spec/checks.json` and add a backlog item. Never leave it out silently.
+3. **A bug in one language is a question for all.** Check the others with the same case, and say in the pull request what you found.
+4. **Follow each language where it differs:** names such as `is_equal_to` in Python, how a value looks, and how a test framework is used. The meaning of a check never differs.
+5. **Never delete or weaken a case** to get a language to pass.
+6. **Documentation too.** Update the README and examples of each language that you changed. In the pull request, list each language with "changed", "nothing needed" or "waits, see backlog".
+7. **A new language** gets its own folder, a runner for all of `spec/`, its part of `spec/checks.json`, a workflow that also runs when `spec/` changes, and a line in this file.
 
 ## Backlog
 

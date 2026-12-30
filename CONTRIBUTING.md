@@ -18,6 +18,9 @@ Consumers must be able to update without changing code.
 - Check that a new fluent overload does not make an existing call ambiguous or change which method it picks.
 - `dotnet pack` compares the packages with `PackageValidationBaselineVersion`, the last published version.
 
+## Other languages
+Softly for Python is in [`python/`](python). The cases in [`spec/`](spec) keep all languages the same: `SharedSpecTests` runs them here, and `EveryFluentCheckIsListed` fails when you add a fluent check without saying what the other languages do. [spec/README.md](spec/README.md) explains how.
+
 ## Pull requests
 - Branch from `main` and keep each PR focused.
 - Add focused tests for new and changed behaviour (assertion semantics, including empty/unequal collections, string comparison direction/case/null behaviour, and structural equality).

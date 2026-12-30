@@ -1,0 +1,21 @@
+# What every language must do
+
+Softly exists for more than one language. The files here are the same for all of them, and the tests of each language read them, so a change that is missing somewhere fails a check.
+
+| File | What it says | Who checks it |
+|---|---|---|
+| [`checks.json`](checks.json) | Every check of the C# package, and what each other language has: its name there (`names`), what to use in its place (`instead`), or that it is still to do (`notYet`). | C#: every fluent check is listed. Others: every C# check has exactly one answer, and every name exists. |
+| [`assertions.json`](assertions.json) | Values that must pass or fail a check. | Every language runs all cases of the checks that it has. |
+| [`redaction.json`](redaction.json) | Texts with a secret that must be masked, and texts that must stay readable. | Every language |
+
+Languages: `csharp` is `src/Softly`, `python` is [`python/`](../python).
+
+## Changing something
+
+- **A new check or a changed rule:** add the case here first, and then change every language in the same pull request. If a language has to wait, add the check to its `notYet` and an item to the [backlog](../docs/BACKLOG.md).
+- **A bug in one language:** add its case here. The other languages often have the same bug.
+- **A case that only one language can have,** such as how Python prints a dictionary, goes in the tests of that language.
+- **The report** has the same parts in the same order everywhere: how many failed, then for each failure `[FAIL]`, `Assertion #n`, `Expected`, `Actual`, `Location` and `Message`. How a value and a place in a file look follows the language.
+- Never delete or weaken a case to get a language to pass.
+
+The packages have their own versions, because they are released at different times.

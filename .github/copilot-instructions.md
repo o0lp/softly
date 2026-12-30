@@ -6,6 +6,9 @@
 3. `dotnet build Softly.slnx -c Release` must finish with 0 warnings and 0 errors (`TreatWarningsAsErrors` and `EnforceCodeStyleInBuild` are on).
 4. `dotnet test Softly.slnx -c Release` must pass on net8.0, net9.0, net10.0 and net11.0 with coverage above the 91% threshold in `Softly.Tests.csproj`. Use the coverage report; do not estimate it.
 
+## Other languages
+- Softly also exists for Python. A new or changed check, rule or bug fix starts with a case in `spec/` and is made in every language in the same pull request. Follow "Keeping the languages in sync" in `AGENTS.md`.
+
 ## Coding style and diagnostics
 - Follow the root `.editorconfig` (LF endings, UTF-8 without BOM, file-scoped namespaces, braces always, explicit accessibility). Do not bypass diagnostics just to pass the build.
 - Resolve every warning in affected projects. Do not suppress, downgrade or ignore warnings unless the suppression is narrowly justified, documented and approved. The only relaxed rules are the test-project section of `.editorconfig` (`src/*.Tests/**.cs`).
