@@ -2,7 +2,9 @@
 
 Soft assertions for Python tests. A test records every failed check instead of stopping at the first one, and fails once, at its end, with all of them in a bug report that you can paste into your tracker as it is.
 
-> **Not released yet.** Until `softly` is on PyPI, install it from a copy of this repository with `pip install ./python`.
+```shell
+pip install softly
+```
 
 ```python
 from softly import step, verify

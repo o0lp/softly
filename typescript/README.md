@@ -2,7 +2,9 @@
 
 Soft assertions for Vitest, Jest, Playwright and `node:test`. A test records every failed check instead of stopping at the first one, and fails once, at its end, with all of them in a bug report that you can paste into your tracker as it is.
 
-> **Not released yet.** The package will be `@o0lp/softly` on npm. Until then, build it from a copy of this repository: run `npm ci && npm pack` in `typescript`, and install the file that it makes.
+```shell
+npm install --save-dev @o0lp/softly
+```
 
 ```ts
 import { step, verify } from "@o0lp/softly";
