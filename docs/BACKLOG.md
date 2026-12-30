@@ -6,6 +6,7 @@ Items follow the [backlog standard](https://github.com/o0lp/o0lp-site/blob/main/
 ## Failure output
 
 - [ ] **Failures that can be pasted into a bug (Output).** Asked for by the owner on 2026-12-30: the output of a build should be the best there is, and fit in a work item without editing. Built for 1.2.0. Acceptance criteria: with MSTest, NUnit, xUnit v2 and xUnit v3, the message of a failed test holds the title, steps, expected and actual results, line, commit, build and environment, without a secret (checked on 2026-12-30 with a sample project for each); GitHub shows a copy button in a real job summary (not checked yet); 1.2.0 is on nuget.org (checked on 2026-12-30).
+- [ ] **A bug report when an own cleanup fails in MSTest (C#).** MSTest leaves out the cleanup of the base class when a `[TestCleanup]` of the test class throws an error, so the failed checks are only in the output of the test, without the bug report. Found on 2026-12-30 with 1.2.0. NUnit, pytest, Vitest, Jest and node:test were checked, and have the report. Acceptance criteria: the failure of such a test has its report; a test fails without the change.
 
 ## Packages and documentation
 
@@ -13,6 +14,19 @@ Items follow the [backlog standard](https://github.com/o0lp/o0lp-site/blob/main/
 - [x] **Say which MSTest version is needed (Docs).** Done on 2026-12-30: the README and the getting started, adapter and troubleshooting guides say that `Softly.MSTest` needs MSTest 4.5.3, and that `dotnet test` finds no tests with an older one.
 - [ ] **Check the finished packages in a release (Release).** Built on 2026-12-28: the release uses its own packages in `tests/PackageConsumer` and audits their dependencies before anybody approves it. Acceptance criteria: both steps passed in the next release.
 
+## Other languages
+
+Asked for by the owner on 2026-12-30: the packages for the most used testing languages, kept in sync.
+
+- [ ] **Softly for Python (Python).** Built on 2026-12-30: the checks, the masking, the report and a pytest plugin. Acceptance criteria: it passes every case in `spec/` on Python 3.11 to 3.15; the report matches the one of C#; `pip install softly` works from PyPI; the website has its guides.
+- [ ] **The rest of the C# checks in Python (Python).** `notYet` in `spec/checks.json` has the list: headers and parts of an address, exact exceptions, blank texts and a few classes of HTTP status. Also open: report files, and a base class for `unittest` without pytest. Acceptance criteria: `notYet` is empty, or each check that is left has a reason in `instead`.
+- [ ] **Softly for TypeScript and JavaScript (TypeScript).** On npm as `@o0lp/softly`, the owner's choice on 2026-12-30. Built that day in `typescript/`, with setups for Vitest, Jest, Playwright and `node:test`. Acceptance criteria: it passes every case in `spec/` on Node.js 22 to 26 and on Windows; a failed test of each runner has a report; `npm install @o0lp/softly` works; the website has its guides.
+- [ ] **The rest of the C# checks in TypeScript (TypeScript).** `notYet` in `spec/checks.json` has the list, which is the one of Python. Also open: a setup for Mocha, where a hook that throws ends the whole suite, and the error of the test in the report of Jest. Acceptance criteria: as for Python, and each open setup works or the README says why not.
+- [ ] **Softly for Java (Java).** On Maven Central as `com.o0lp:softly`. Built on 2026-12-30 in `java/`, with setups for JUnit and TestNG. Acceptance criteria: it passes every case in `spec/` on Java 17, 21 and 25 and on Windows; a failed test of each framework has a report; a project gets it from Maven Central; the website has its guides.
+- [ ] **The rest of the C# checks in Java (Java).** `notYet` in `spec/checks.json` has the list, which is the one of Python. Acceptance criteria: as for Python.
+- [ ] **Own checks that point at the test (TypeScript, Java).** In C#, `[StackTraceHidden]` and in Python, `__tracebackhide__` keep a method with checks of your own out of the report, so that it points at the line in the test. TypeScript and Java have no way to say this yet. Acceptance criteria: each has one, with a test, and the guide about own checks on softly.o0lp.com shows it.
+
 ## Suggested order
 
 1. **Release 1.2.1,** which masks secrets in the list of differences.
+2. **Python, then TypeScript, then Java.** Python is asked for most in test jobs, and its package is the furthest.

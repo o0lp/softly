@@ -1,0 +1,47 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "softly"
+version = "0.1.0"
+description = "Soft assertions for Python tests: one run reports every failure, in a report you can paste."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "o0lp" }]
+keywords = ["testing", "assertions", "soft assertions", "pytest", "test automation"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Framework :: Pytest",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Testing",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://softly.o0lp.com"
+Source = "https://github.com/o0lp/softly/tree/main/python"
+
+# Lets pytest find the plugin. Softly itself does not depend on pytest.
+[project.entry-points.pytest11]
+softly = "softly.pytest_plugin"
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-xdist>=3", "mypy>=1.15", "ruff>=0.12"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p pytester --strict-markers"
+
+[tool.mypy]
+strict = true
+files = ["src"]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
