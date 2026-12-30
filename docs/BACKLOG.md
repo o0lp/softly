@@ -15,7 +15,7 @@ Asked for by the owner on 2026-12-30: the packages for the most used testing lan
 
 - [ ] **Softly for Python (Python).** Built on 2026-12-30: the checks, the masking, the report and a pytest plugin. Acceptance criteria: it passes every case in `spec/` on Python 3.11 to 3.15; the report matches the one of C#; `pip install softly` works from PyPI; the website has its guides.
 - [ ] **The rest of the C# checks in Python (Python).** `notYet` in `spec/checks.json` has the list: headers and parts of an address, exact exceptions, blank texts and a few classes of HTTP status. Also open: report files, and a base class for `unittest` without pytest. Acceptance criteria: `notYet` is empty, or each check that is left has a reason in `instead`.
-- [ ] **Softly for TypeScript and JavaScript (TypeScript).** Acceptance criteria: it passes every case in `spec/`, with Playwright Test, Vitest and Jest.
+- [ ] **Softly for TypeScript and JavaScript (TypeScript).** On npm as `@o0lp/softly`, the owner's choice on 2026-12-30. Acceptance criteria: it passes every case in `spec/`, with Playwright Test, Vitest and Jest.
 - [ ] **Softly for Java (Java).** Acceptance criteria: it passes every case in `spec/`, with JUnit and TestNG.
 
 ## Suggested order

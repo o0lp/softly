@@ -35,5 +35,7 @@ Softly for Python is in [`python/`](python). The cases in [`spec/`](spec) keep a
 4. When the packages are on nuget.org, set `PackageValidationBaselineVersion` to that version.
 5. Update the website for the new version, as described in [Keep the sites in step](https://github.com/o0lp/o0lp-site/blob/main/docs/keeping-in-step.md).
 
+The Python package has its own version in `python/pyproject.toml`. A tag `python-vX.Y.Z` that matches it starts `python-publish.yml`, which tests the built package and publishes it to PyPI through a trusted publisher and the `pypi` environment.
+
 ## Conduct
 Participation is governed by the [Code of Conduct](CODE_OF_CONDUCT.md).
