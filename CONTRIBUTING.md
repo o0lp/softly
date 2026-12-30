@@ -19,7 +19,7 @@ Consumers must be able to update without changing code.
 - `dotnet pack` compares the packages with `PackageValidationBaselineVersion`, the last published version.
 
 ## Other languages
-Softly for Python is in [`python/`](python). The cases in [`spec/`](spec) keep all languages the same: `SharedSpecTests` runs them here, and `EveryFluentCheckIsListed` fails when you add a fluent check without saying what the other languages do. [spec/README.md](spec/README.md) explains how.
+Softly for Python is in [`python/`](python), and for TypeScript in [`typescript/`](typescript). The cases in [`spec/`](spec) keep all languages the same: `SharedSpecTests` runs them here, and `EveryFluentCheckIsListed` fails when you add a fluent check without saying what the other languages do. [spec/README.md](spec/README.md) explains how.
 
 ## Pull requests
 - Branch from `main` and keep each PR focused.
@@ -36,6 +36,8 @@ Softly for Python is in [`python/`](python). The cases in [`spec/`](spec) keep a
 5. Update the website for the new version, as described in [Keep the sites in step](https://github.com/o0lp/o0lp-site/blob/main/docs/keeping-in-step.md).
 
 The Python package has its own version in `python/pyproject.toml`. A tag `python-vX.Y.Z` that matches it starts `python-publish.yml`, which tests the built package and publishes it to PyPI through a trusted publisher and the `pypi` environment.
+
+The TypeScript package has its own version in `typescript/package.json`. A tag `typescript-vX.Y.Z` that matches it starts `typescript-publish.yml`, which tests the packed package and publishes it to npm as `@o0lp/softly` through a trusted publisher and the `npm` environment.
 
 ## Conduct
 Participation is governed by the [Code of Conduct](CODE_OF_CONDUCT.md).
