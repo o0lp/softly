@@ -36,7 +36,7 @@ function has(text: string, ...parts: string[]): void {
 describe("runners", { concurrency: true }, () => {
     test("Vitest", async () => {
         const output = await run(bin("vitest", "vitest.mjs"), "run", "-c", "test/runners/vitest.config.ts");
-        has(output, "4 failed | 1 passed", "exit code 1");
+        has(output, "5 failed | 2 passed", "exit code 1");
         const report = reportOf(
             output,
             "cart (new) > adds $tax: order total (expected 108, but was 100) and 2 more",
@@ -59,11 +59,17 @@ describe("runners", { concurrency: true }, () => {
         );
         has(reportOf(output, "cart (new) > only an error"), "AssertionError: expected 100 to be 3");
         has(reportOf(output, "a check in a hook > counts"), "order.total: `4`");
+        // Vitest leaves out the hooks behind one that fails.
+        has(
+            reportOf(output, "a hook that fails > still reports: order.total"),
+            "**Expected:** `5`",
+            "RangeError: no browser",
+        );
         // The command in the report runs that test, and no other one.
         const command = /`npx vitest (run [^`]*-t )"([^`"]*)"`/.exec(report);
         assert(command);
         const args = [...command[1]!.trim().split(" "), command[2]!, "-c", "test/runners/vitest.config.ts"];
-        has(await run(bin("vitest", "vitest.mjs"), ...args), "1 failed | 4 skipped");
+        has(await run(bin("vitest", "vitest.mjs"), ...args), "1 failed | 6 skipped");
     });
 
     test("Vitest without isolation", async () => {
@@ -77,7 +83,7 @@ describe("runners", { concurrency: true }, () => {
 
     test("Jest", async () => {
         const output = await run(bin("jest", "bin/jest.js"), "-c", "test/runners/jest.config.cjs");
-        has(output, "2 failed, 1 passed", "exit code 1");
+        has(output, "3 failed, 2 passed", "exit code 1");
         has(
             reportOf(
                 output,
@@ -90,6 +96,10 @@ describe("runners", { concurrency: true }, () => {
         );
         has(output, "Expected: 2");
         reportOf(output, "cart.jest > cart (new) stops with an error: order.total (expected 1, but was 100)");
+        reportOf(
+            output,
+            "cart.jest > a hook that fails still reports: order.total (expected 5, but was 100)",
+        );
     });
 
     test("Playwright", async () => {
@@ -111,7 +121,7 @@ describe("runners", { concurrency: true }, () => {
     test("node:test", async () => {
         const setup = ["--import", "@o0lp/softly/node", "--test", "--test-reporter=spec"];
         const output = await run(...setup, "test/runners/cart.node.ts");
-        has(output, "pass 1\n", "fail 6\n", "exit code 1");
+        has(output, "pass 2\n", "fail 7\n", "exit code 1");
         has(
             reportOf(output, "cart (new) > adds $tax: order total (expected 108, but was 100) and 1 more"),
             'node --import @o0lp/softly/node --test --test-name-pattern "adds .tax" test/runners/cart.node.ts',
@@ -122,6 +132,12 @@ describe("runners", { concurrency: true }, () => {
         // A test inside another one has its own checks.
         has(reportOf(output, "outer > inner: order.total"), "order.total: `5`");
         has(reportOf(output, "cart (new) > outer: order.total"), "order.total: `6`");
+        // The runner says nothing about the second error of a test, and leaves out the hooks behind one that fails.
+        has(
+            reportOf(output, "a hook that fails > still reports"),
+            "**Expected:** `5`",
+            "RangeError: no browser",
+        );
         has(output, "Several tests run at the same time");
     });
 });

@@ -38,3 +38,16 @@ describe("a check in a hook", () => {
     });
     test("counts", () => {});
 });
+
+describe("a hook that fails", () => {
+    afterEach(() => {
+        if (order.total === 100) throw new RangeError("no browser");
+    });
+    test("still reports", () => {
+        verify(order.total).isEqualTo(5);
+    });
+});
+
+test("comes next", () => {
+    verify(order.total).isEqualTo(100);
+});

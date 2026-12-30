@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, test } from "node:test";
+import { afterEach, describe, test } from "node:test";
 import { step, verify } from "@o0lp/softly";
 
 const order = { total: 100, items: ["pen", "paper"] };
@@ -33,4 +33,17 @@ describe("at the same time", { concurrency: true }, () => {
             await new Promise((resolve) => setTimeout(resolve, 20));
             verify(name).isEqualTo("three");
         });
+});
+
+describe("a hook that fails", () => {
+    afterEach(() => {
+        if (order.total === 100) throw new RangeError("no browser");
+    });
+    test("still reports", () => {
+        verify(order.total).isEqualTo(5);
+    });
+});
+
+test("comes next", () => {
+    verify(order.total).isEqualTo(100);
 });
