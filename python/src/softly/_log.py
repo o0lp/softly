@@ -6,10 +6,14 @@ import threading
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
+from functools import partial
 from types import FrameType
 from typing import Any
 
+from . import _bug_report
+from ._bug_report import Problem
+from ._environment import Source
 from ._redaction import MASK, mask_secrets
 
 _PACKAGE = os.path.dirname(os.path.abspath(__file__))
@@ -24,6 +28,8 @@ class Failure:
     details: tuple[tuple[str, str], ...]
     message: str
     location: str | None
+    source: Source | None = field(default=None, repr=False)
+    """The whole path and the line."""
 
     def __str__(self) -> str:
         lines = ["[FAIL]", f"Assertion #{self.number}: {self.assertion}"]
@@ -52,17 +58,25 @@ class Options:
     on_failure: Callable[[Failure], None] | None = None
     """Called after each failure, for example to take a screenshot."""
 
+    bug_reports: bool | None = None
+    """Whether a failed test ends in a bug report. By default it does, unless SOFTLY_BUG_REPORTS is false."""
+
+    bug_report_file: str | None = None
+    """A file to add every report to. By default the one in SOFTLY_BUG_REPORT_FILE, if there is one."""
+
 
 class SoftlyError(AssertionError):
     """The failed checks of a test."""
 
-    def __init__(self, failures: list[Failure]) -> None:
+    def __init__(self, failures: list[Failure], report: str | None = None) -> None:
         self.failures = tuple(failures)
-        super().__init__(format_failures(failures))
+        super().__init__(
+            f"{len(failures)} {_bug_report.HEADING}\n\n{report}" if report else format_failures(failures)
+        )
 
 
 def format_failures(failures: list[Failure]) -> str:
-    return "\n".join([f"{len(failures)} soft assertion(s) failed.", "", *map(str, failures)])
+    return "\n".join([f"{len(failures)} {_bug_report.HEADING}", "", *map(str, failures)])
 
 
 class TestLog:
@@ -76,6 +90,8 @@ class TestLog:
         self._failures: list[Failure] = []
         self._passes: list[str] = []
         self._warnings: list[str] = []
+        self._steps: list[str] = []
+        self._sections: list[tuple[str, Callable[[], str | None]]] = []
 
     @property
     def failures(self) -> list[Failure]:
@@ -94,24 +110,99 @@ class TestLog:
         with self._lock:
             return list(self._warnings)
 
+    @property
+    def steps(self) -> list[str]:
+        with self._lock:
+            return list(self._steps)
+
+    def step(self, description: str) -> None:
+        """Say what the test does next, so that somebody else can follow it. The bug report has the steps."""
+        step = self._clean(" ".join(description.split()), _options)
+        with self._lock:
+            self._steps.append(step)
+
+    def add_report_section(self, title: str, read: Callable[[], str | None]) -> None:
+        """Add evidence to the bug report, such as the last response. It is only read when the test fails."""
+        with self._lock:
+            self._sections.append((title, read))
+
     def raise_if_failed(self) -> None:
-        """Raise one error with every failure so far."""
+        """Raise one error with every failure so far.
+
+        Its message is a short list, or a bug report when somebody asked for those with
+        ``configure(bug_reports=True)`` or SOFTLY_BUG_REPORTS=true.
+        """
         __tracebackhide__ = True
         failures = self.failures
         if failures:
-            raise SoftlyError(failures)
+            asked = _bug_report.is_requested(_options.bug_reports)
+            raise SoftlyError(failures, self.publish_report(failures) if asked else None)
+
+    def bug_report(
+        self,
+        failures: list[Failure] | None = None,
+        *,
+        test: str = "",
+        command: str = "",
+        error: BaseException | str | None = None,
+    ) -> str:
+        """Write the bug report of this test, for a test runner of your own.
+
+        ``test`` is the name of the test, ``command`` runs only that test, and ``error`` is what ended it, if
+        that was not a check.
+        """
+        options = _options
+        clean = partial(self._clean, options=options)
+        problems = [_to_problem(failure) for failure in (self.failures if failures is None else failures)]
+        if error is not None:
+            message, trace, source = (
+                (error, "", None) if isinstance(error, str) else _bug_report.describe_error(error)
+            )
+            title = "The test stopped with an error"
+            wanted = "The test finishes without an error."
+            problems.append(
+                Problem(title, wanted, clean(message).strip() or "(no message)", source, clean(trace))
+            )
+        with self._lock:
+            sections = list(self._sections)
+        return _bug_report.create(
+            problems,
+            test=clean(test),
+            command=clean(command),
+            steps=self.steps,
+            sections=[(title, self._read(read, options)) for title, read in sections],
+            clean=clean,
+        )
+
+    def publish_report(self, failures: list[Failure] | None = None, **about: Any) -> str:
+        """Write the report between its lines, and add it to the file of the build."""
+        report = self.bug_report(failures, **about)
+        path = _options.bug_report_file or os.environ.get("SOFTLY_BUG_REPORT_FILE", "").strip()
+        if path:
+            try:
+                _bug_report.add_to_file(path, report)
+            except OSError as error:  # A failed check matters more than its file.
+                self._warn(f"The bug report could not be added to its file ({type(error).__name__}).")
+        return f"{_bug_report.START}\n\n{report}\n\n{_bug_report.END}"
+
+    def _read(self, read: Callable[[], str | None], options: Options) -> str:
+        try:
+            return self._clean(read() or "", options).strip()
+        except Exception as error:
+            return f"This part could not be read ({type(error).__name__})."
 
     def _record(self, passed: bool, assertion: str, details: list[tuple[str, str]], message: str) -> None:
         options = _options
         message = self._clean(" ".join(message.split()), options)
         cleaned = tuple((name, self._clean(value, options)) for name, value in details)
-        location = find_location() if not passed and options.include_location else None
+        source = find_source() if not passed and options.include_location else None
+        location = f"{_shorten(source[0])}:{source[1]}" if source else None
         with self._lock:
             self._count += 1
             if passed:
                 self._passes.append(f"[PASS] Assertion #{self._count}: {assertion} - {message}")
                 return
-            failure = Failure(self._count, assertion, cleaned, message, location)
+            failure = Failure(self._count, assertion, cleaned, message, location, source)
             self._failures.append(failure)
         if options.on_failure:
             try:
@@ -147,12 +238,46 @@ _scope: ContextVar[TestLog | None] = ContextVar("softly_scope", default=None)
 _test_log: TestLog | None = None
 
 
+def _to_problem(failure: Failure) -> Problem:
+    expected = actual = None
+    rest = []
+    for name, value in failure.details:
+        if name == "Expected":
+            expected = value
+        elif name == "Actual":
+            actual = value
+        else:
+            rest.append(f"{name}: {value}")
+    return Problem(
+        failure.message or failure.assertion,
+        expected,
+        "\n".join(filter(None, [actual, *rest])),
+        failure.source,
+    )
+
+
+def step(description: str) -> None:
+    """Say what the test does next, so that somebody else can follow it. The bug report has the steps."""
+    if log := current_log():
+        log.step(description)
+
+
+def add_report_section(title: str, read: Callable[[], str | None]) -> None:
+    """Add evidence to the bug report, such as the last response. It is only read when the test fails."""
+    if log := current_log():
+        log.add_report_section(title, read)
+
+
 def configure(**changes: Any) -> Options:
     """Change the :class:`Options` for all following checks, and return the ones from before."""
     global _options
     before = _options
     _options = replace(_options, **changes)
     return before
+
+
+def reports_enabled() -> bool:
+    return _bug_report.is_enabled(_options.bug_reports)
 
 
 def set_test_log(log: TestLog | None) -> None:
@@ -198,7 +323,7 @@ def record(passed: bool, assertion: str, details: list[tuple[str, str]], message
     log.raise_if_failed()
 
 
-def find_location() -> str | None:
+def find_source() -> Source | None:
     """The first line outside Softly. ``__tracebackhide__ = True`` skips a helper, as in pytest."""
     frame: FrameType | None = sys._getframe(1)
     while frame is not None:
@@ -209,7 +334,7 @@ def find_location() -> str | None:
             or frame.f_globals.get("__name__") == "contextlib"
         )
         if not inside and frame.f_locals.get("__tracebackhide__") is not True:
-            return f"{_shorten(file)}:{frame.f_lineno}"
+            return os.path.abspath(file), frame.f_lineno
         frame = frame.f_back
     return None
 

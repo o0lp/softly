@@ -12,6 +12,14 @@
     "https://example.test/items?page=1&api_key=LEAK&token=LEAK",
     "https://example.test/?x-api-key=LEAK",
     "Proxy-Authorization: Bearer LEAK",
+    "no access for password=LEAK, sorry",
+    "Login(password=LEAK)",
+    "Cookie: id=LEAK",
+    "< Set-Cookie: id=LEAK; Path=/",
+    "X-Api-Key: LEAK",
+    "https://ann:LEAK@example.test/",
+    "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.LEAK",
+    "Password='LEAK'; Server=db",
     "{\"pwd\":\"LEAK\\\"LEAK\"}"
   ],
   "readable": [

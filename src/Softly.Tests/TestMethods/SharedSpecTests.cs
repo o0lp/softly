@@ -150,7 +150,7 @@ public sealed class SharedSpecTests
         return log.ToReport();
     }
 
-    private static JsonDocument Read(string name)
+    internal static JsonDocument Read(string name)
     {
         for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)
         {

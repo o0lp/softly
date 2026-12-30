@@ -1,6 +1,7 @@
 """The cases in the spec folder, which the Softly of every language must pass."""
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -64,3 +65,41 @@ def test_every_check_of_csharp_has_an_answer():
 def test_every_check_is_listed():
     checks = {name for name, value in vars(Check).items() if callable(value) and not name.startswith("_")}
     assert checks | {"verify_raises"} == set(CHECKS["python"]["names"].values())
+
+
+BUILD = {
+    "GITHUB_ACTIONS": "true",
+    "GITHUB_SERVER_URL": "https://github.com",
+    "GITHUB_REPOSITORY": "acme/shop",
+    "GITHUB_REF_NAME": "main",
+    "GITHUB_HEAD_REF": "",
+    "GITHUB_SHA": "0123456",
+    "GITHUB_RUN_ID": "42",
+}
+
+
+@pytest.mark.parametrize(
+    "case", json.loads((SPEC / "reports.json").read_text("utf-8")), ids=lambda case: case["name"]
+)
+def test_report(case, monkeypatch):
+    for name, value in BUILD.items():
+        monkeypatch.setenv(name, value)
+    log = softly.TestLog()
+    for step in case.get("steps", []):
+        log.step(step)
+    for title, text in case.get("sections", {}).items():
+        log.add_report_section(title, lambda text=text: text)
+    failures = []
+    for failure in case.get("failures", []):
+        with pytest.raises(softly.SoftlyError) as caught, soft_scope():
+            verify(failure["actual"], failure["message"]).is_equal_to(failure["expected"])
+        failures += caught.value.failures
+
+    report = log.bug_report(
+        failures, test=case.get("test", ""), command=case.get("command", ""), error=case.get("error")
+    )
+
+    report = re.sub(r"[\d-]{10} [\d:]{8} UTC", "{date} UTC", report)
+    report = re.sub(r"(?m)^Checked at .*\.$", "Checked at {place}.", report)
+    report = re.sub(r"(?m)^(- \*\*(?:System|Runtime|Culture):\*\*) .+$", r"\1 {system}", report)
+    assert report.split("\n") == case["report"]

@@ -7,15 +7,17 @@ from typing import Any
 
 import pytest
 
-from ._log import SoftlyError, TestLog, format_failures, set_test_log
+from ._log import Failure, SoftlyError, TestLog, format_failures, reports_enabled, set_test_log
 
 
 class _State:
     def __init__(self) -> None:
         self.log = TestLog()
         self.reported = 0
+        self.beside_error: list[Failure] = []
+        """Failed checks of a phase that something else ended."""
 
-    def new_failures(self) -> list[Any]:
+    def new_failures(self) -> list[Failure]:
         failures = self.log.failures[self.reported :]
         self.reported += len(failures)
         return failures
@@ -33,7 +35,7 @@ def pytest_runtest_setup(item: pytest.Item) -> Generator[None, object, object]:
         # Failures of a fixture wait for the end of the test, unless setting up ended early.
         return (yield)
     except BaseException as error:
-        _combine(item, state, error)
+        _combine(state, error)
         raise
 
 
@@ -58,7 +60,7 @@ def _phase(item: pytest.Item) -> Generator[None, object, object]:
     try:
         result = yield
     except BaseException as error:
-        _combine(item, state, error)
+        _combine(state, error)
         raise
     failures = state.new_failures()
     if failures:
@@ -66,7 +68,7 @@ def _phase(item: pytest.Item) -> Generator[None, object, object]:
     return result
 
 
-def _combine(item: pytest.Item, state: _State, error: BaseException) -> None:
+def _combine(state: _State, error: BaseException) -> None:
     """Something else ended the test. Show the failed checks too, and never let a skip hide them."""
     __tracebackhide__ = True
     failures = state.new_failures()
@@ -74,14 +76,14 @@ def _combine(item: pytest.Item, state: _State, error: BaseException) -> None:
         return
     if isinstance(error, pytest.skip.Exception):
         raise SoftlyError(failures) from None
-    item.add_report_section("call", "softly", format_failures(failures))
+    state.beside_error = failures
 
 
 class _Report:
     """Shows the failures without the traceback, which would only lead into this plugin."""
 
-    def __init__(self, error: SoftlyError, item: pytest.Item) -> None:
-        self.text = str(error)
+    def __init__(self, text: str, item: pytest.Item) -> None:
+        self.text = text
         path, line, _ = item.location
         self.reprcrash = _Crash(path, (line or 0) + 1, self.text)
 
@@ -104,11 +106,28 @@ def pytest_runtest_makereport(
     item: pytest.Item, call: pytest.CallInfo[None]
 ) -> Generator[None, pytest.TestReport, pytest.TestReport]:
     report = yield
-    if report.failed and call.excinfo and isinstance(call.excinfo.value, SoftlyError):
-        report.longrepr = _Report(call.excinfo.value, item)  # type: ignore[assignment]
     state = item.stash.get(_state, None)
-    if report.failed and state:
-        lines = state.log.passed + [f"[WARNING] {text}" for text in state.log.warnings]
-        if lines:
-            report.sections.append(("Softly checks that passed", "\n".join(lines)))
+    if not (report.failed and call.excinfo and state):
+        return report
+    error = call.excinfo.value
+    beside_error, state.beside_error = state.beside_error, []
+    text = None
+    if reports_enabled():
+        about = {"test": item.nodeid, "command": f'pytest "{item.nodeid}"'}
+        if isinstance(error, SoftlyError):
+            text = state.log.publish_report([*beside_error, *error.failures], **about)
+        else:
+            text = state.log.publish_report(beside_error, error=error, **about)
+    if isinstance(error, SoftlyError):
+        failures = [*beside_error, *error.failures]
+        report.longrepr = _Report(str(SoftlyError(failures, text)), item)  # type: ignore[assignment]
+    elif text:
+        # pytest shows the error itself above it.
+        report.sections.append(("Bug report", text))
+    elif beside_error:
+        report.sections.append(("softly", format_failures(beside_error)))
+    lines = [f"[STEP {number}] {step}" for number, step in enumerate(state.log.steps, 1)]
+    lines += state.log.passed + [f"[WARNING] {warning}" for warning in state.log.warnings]
+    if lines:
+        report.sections.append(("Softly checks that passed", "\n".join(lines)))
     return report

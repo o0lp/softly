@@ -23,8 +23,8 @@ _NUMBER = r"-?[0-9][0-9.eE+-]*"
 _FLAGS = re.IGNORECASE | re.ASCII | re.DOTALL
 
 _RULES: tuple[tuple[re.Pattern[str], str], ...] = (
-    # ?password=..., Server=db; Password=...
-    (re.compile(rf"((?:^|[?&;]\s?|')(?:{_NAMES})=)[^&\s\"';]+", _FLAGS), rf"\1{MASK}"),
+    # password=..., in an address, a connection string or a sentence
+    (re.compile(rf"((?<![\w-])(?:{_NAMES})=)(?![\"'])[^&\s\"';,)]+", _FLAGS), rf"\1{MASK}"),
     # {"password": "..."}
     (
         re.compile(rf"(\"(?:{_NAMES_AND_HEADER})\"\s*:\s*)(?:{_DOUBLE_QUOTED}|{_NUMBER})", _FLAGS),
@@ -49,6 +49,23 @@ _RULES: tuple[tuple[re.Pattern[str], str], ...] = (
             r"(\b(?:proxy-)?authorization\s*[:=]\s*(?:basic|bearer|digest|negotiate)\s+)[^\r\n'\"]+", _FLAGS
         ),
         rf"\1{MASK}",
+    ),
+    (
+        re.compile(
+            r"((?:^|['\"]|\\n)[<>\s]*(?:(?:set-)?cookie|(?:x-)?api-key)\s*:\s*)[^\r\n]+",
+            _FLAGS | re.MULTILINE,
+        ),
+        rf"\1{MASK}",
+    ),
+    # https://user:password@host
+    (re.compile(r"(?<=://)[^/\s:@]+:[^/\s@]+(?=@)", _FLAGS), MASK),
+    # JSON web tokens and the tokens of GitHub, wherever they are
+    (
+        re.compile(
+            r"\b(?:eyJ[a-z0-9_-]{8,}\.[a-z0-9_-]{8,}\.[a-z0-9_-]*|gh[pousr]_[a-z0-9]{20,}|github_pat_[a-z0-9_]{20,})",
+            _FLAGS,
+        ),
+        MASK,
     ),
     # Needs a digit, so that prose such as "bearer authentication" stays readable.
     (re.compile(r"(\bbearer\s+)(?=[a-z._~+/-]*[0-9])[a-z0-9._~+/-]{8,}=*", _FLAGS), rf"\1{MASK}"),
