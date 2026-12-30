@@ -31,7 +31,8 @@
     "{\"pwd\":\"LEAK\\\"LEAK\"}",
     "$.user.password: expected \"a LEAK\", actual \"b\"",
     "$.name: expected 1, actual 2\n$.api-keys[1]: expected \"a\", actual \"LEAK\"",
-    "[0].Token.value: expected 1, actual \"LEAK\""
+    "[0].Token.value: expected 1, actual \"LEAK\"",
+    "$.credentials.first: name: expected \"LEAK\", actual \"LEAK\""
   ],
   "readable": [
     "bearer authentication is required",

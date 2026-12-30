@@ -4,11 +4,13 @@ All notable changes to Softly are documented here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [1.2.1] - unreleased
+
 ### Security
 
-- When two objects differ, the list of differences no longer shows the values of names such as `password` and `token`. The rest of the report masked them already.
+- When two objects or JSON texts differ, the list of differences no longer shows the values of names such as `password` and `token`. The rest of the report masked them already.
 
-## [1.2.0] - unreleased
+## [1.2.0] - 2026-12-30
 
 ### Added
 
@@ -143,7 +145,9 @@ First public release.
 - Log file names replace Windows-reserved characters on every OS, so names are identical across platforms.
 - JSON serializer options are cached and reused, which speeds up object and equivalence assertions.
 
-[Unreleased]: https://github.com/o0lp/Softly/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/o0lp/Softly/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/o0lp/Softly/compare/v1.2.0...v1.2.1
+[1.2.0]: https://github.com/o0lp/Softly/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/o0lp/Softly/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/o0lp/Softly/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/o0lp/Softly/compare/v0.5.0...v1.0.0

@@ -5,7 +5,7 @@ Items follow the [backlog standard](https://github.com/o0lp/o0lp-site/blob/main/
 
 ## Failure output
 
-- [ ] **Failures that can be pasted into a bug (Output).** Asked for by the owner on 2026-12-30: the output of a build should be the best there is, and fit in a work item without editing. Built for 1.2.0. Acceptance criteria: with MSTest, NUnit, xUnit v2 and xUnit v3, the message of a failed test holds the title, steps, expected and actual results, line, commit, build and environment, without a secret (checked on 2026-12-30 with a sample project for each); GitHub shows a copy button in a real job summary (not checked yet); 1.2.0 is on nuget.org.
+- [ ] **Failures that can be pasted into a bug (Output).** Asked for by the owner on 2026-12-30: the output of a build should be the best there is, and fit in a work item without editing. Built for 1.2.0. Acceptance criteria: with MSTest, NUnit, xUnit v2 and xUnit v3, the message of a failed test holds the title, steps, expected and actual results, line, commit, build and environment, without a secret (checked on 2026-12-30 with a sample project for each); GitHub shows a copy button in a real job summary (not checked yet); 1.2.0 is on nuget.org (checked on 2026-12-30).
 
 ## Packages and documentation
 
@@ -27,5 +27,5 @@ Asked for by the owner on 2026-12-30: the packages for the most used testing lan
 
 ## Suggested order
 
-1. **Release 1.2.0,** which finishes all open items about C#.
+1. **Release 1.2.1,** which masks secrets in the list of differences.
 2. **Python, then TypeScript, then Java.** Python is asked for most in test jobs, and its package is the furthest.
