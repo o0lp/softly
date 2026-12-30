@@ -23,6 +23,7 @@ Asked for by the owner on 2026-12-30: the packages for the most used testing lan
 - [ ] **The rest of the C# checks in TypeScript (TypeScript).** `notYet` in `spec/checks.json` has the list, which is the one of Python. Also open: a setup for Mocha, where a hook that throws ends the whole suite, and the error of the test in the report of Jest. Acceptance criteria: as for Python, and each open setup works or the README says why not.
 - [ ] **Softly for Java (Java).** On Maven Central as `com.o0lp:softly`. Built on 2026-12-30 in `java/`, with setups for JUnit and TestNG. Acceptance criteria: it passes every case in `spec/` on Java 17, 21 and 25 and on Windows; a failed test of each framework has a report; a project gets it from Maven Central; the website has its guides.
 - [ ] **The rest of the C# checks in Java (Java).** `notYet` in `spec/checks.json` has the list, which is the one of Python. Acceptance criteria: as for Python.
+- [ ] **Own checks that point at the test (TypeScript, Java).** In C#, `[StackTraceHidden]` and in Python, `__tracebackhide__` keep a method with checks of your own out of the report, so that it points at the line in the test. TypeScript and Java have no way to say this yet. Acceptance criteria: each has one, with a test, and the guide about own checks on softly.o0lp.com shows it.
 
 ## Suggested order
 

@@ -30,7 +30,7 @@ const RULES: readonly [RegExp, string][] = [
     // { password: '...' } and Map(1) { 'password' => '...' }, as Node.js prints them
     [
         new RegExp(
-            String.raw`((?:(?<![\w-])(?:${KEYS})|'(?:${KEYS})'|"(?:${KEYS})")(?::\s|\s=>\s))(?:${TEXT}|${NUMBER})`,
+            String.raw`((?:(?<![\w-])(?:${KEYS})|'(?:${KEYS})'|"(?:${KEYS})")(?::\s|\s=>\s))(?!"\*\*\*")(?:${TEXT}|${NUMBER})`,
             "gi",
         ),
         `$1'${MASK}'`,

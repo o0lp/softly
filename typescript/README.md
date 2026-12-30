@@ -115,7 +115,7 @@ addReportSection("Last response", () => text);
 | Text                    | `containsText`, `doesNotContainText`, `startsWithText`, `endsWithText`, `matches`, `doesNotMatch`                                                                                                              |
 | Arrays, sets and maps   | `hasCount`, `isEmpty`, `isNotEmpty`, `containsValue`, `doesNotContainValue`, `containsAll`, `hasSameItemsAs`, `hasNoDuplicates`, `isInOrder`, `isInDescendingOrder`, `allSatisfy`, `anySatisfy`, `noneSatisfy` |
 | Objects and maps        | `hasKey`, `doesNotHaveKey`, `hasEntry`                                                                                                                                                                         |
-| JSON                    | `isEquivalentTo` and `isJsonEquivalentTo`, both with `{ ignoreMembers: ["id"] }`                                                                                                                               |
+| Objects and JSON        | `isEquivalentTo` and `isJsonEquivalentTo`, both with `{ ignoreMembers: ["id"] }`                                                                                                                               |
 | HTTP                    | `hasStatus`, `isSuccessStatus`, `isClientErrorStatus`, `isServerErrorStatus`, `isOk`, `isCreated`, `isNoContent`, `isBadRequest`, `isUnauthorized`, `isForbidden`, `isNotFound`                                |
 
 - **`isEqualTo` compares content,** also of nested objects. `isSameAs` asks for the same object.

@@ -151,6 +151,13 @@ test("a list or an object says where it differs", () => {
     );
 });
 
+test("masked JSON stays JSON", () => {
+    assert.equal(
+        fails(() => verify('{ "password": "a", "id": 1 }').isEqualTo(""))["Actual"],
+        `'{ "password": "***", "id": 1 }'`,
+    );
+});
+
 test("equivalent objects can leave out members", () => {
     class Order {
         id = 1;
