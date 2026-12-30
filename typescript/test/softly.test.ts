@@ -380,3 +380,24 @@ test("a long run of steps is cut", () => {
     for (let index = 1; index <= 40; index++) log.step(`Step ${index}`);
     assert.match(log.bugReport(), /\n15\. Step 15\n16\. \(10 more steps, .*\)\n26\. Step 26\n/);
 });
+
+test("a tool sees the end of every test", () => {
+    const ended: softly.EndedTest[] = [];
+    const stop = softly.onTestEnd((item) => ended.push(item));
+    const passed = softly.startTest("a.test.ts > passes");
+    verify(1).isEqualTo(1);
+    assert.equal(softly.currentLog(), passed.log);
+    assert.equal(passed.end({ command: "run" }), undefined);
+    const failed = softly.startTest("a.test.ts > fails");
+    verify(1).isEqualTo(2);
+    assert.throws(() => failed.end({ command: "run" }), SoftlyError);
+    stop();
+    softly.startTest("a.test.ts > later").end({ command: "run" });
+    assert.deepEqual(
+        ended.map(({ name, report }) => [name, report?.includes("# a > fails: 1 (expected 2, but was 1)")]),
+        [
+            ["a.test.ts > passes", undefined],
+            ["a.test.ts > fails", true],
+        ],
+    );
+});

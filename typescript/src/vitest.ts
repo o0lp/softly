@@ -19,8 +19,7 @@ beforeEach(({ task }) => {
 afterEach(({ task }) => {
     const test = tests.get(task.id);
     tests.delete(task.id);
-    const name = namesOf(task).join(" ");
-    const command = writeCommand("npx vitest run", task.file.filepath, nameOption("-t", name));
+    const command = writeCommand("npx vitest run", task.file.filepath, nameOption("-t", ...namesOf(task)));
     const report = test?.end({ command, error: task.result?.errors?.[0] });
     // Vitest shows the error itself, and has no other place for the report.
     if (report) console.error(report);

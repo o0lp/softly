@@ -44,7 +44,7 @@ describe("runners", { concurrency: true }, () => {
         has(
             report,
             "- **Test:** `test/runners/cart.vitest.ts > cart (new) > adds $tax`",
-            '1. Open order 42\n2. To do all of this automatically, run the test: `npx vitest run test/runners/cart.vitest.ts -t "cart .new. adds .tax"`',
+            '1. Open order 42\n2. To do all of this automatically, run the test: `npx vitest run test/runners/cart.vitest.ts -t "cart .new..*adds .tax"`',
             "test/runners/cart.vitest.ts:17`",
             "## Failure 2 of 3: throws RangeError",
             "**Actual:** `TypeError: no cart`",
@@ -59,6 +59,11 @@ describe("runners", { concurrency: true }, () => {
         );
         has(reportOf(output, "cart (new) > only an error"), "AssertionError: expected 100 to be 3");
         has(reportOf(output, "a check in a hook > counts"), "order.total: `4`");
+        // The command in the report runs that test, and no other one.
+        const command = /`npx vitest (run [^`]*-t )"([^`"]*)"`/.exec(report);
+        assert(command);
+        const args = [...command[1]!.trim().split(" "), command[2]!, "-c", "test/runners/vitest.config.ts"];
+        has(await run(bin("vitest", "vitest.mjs"), ...args), "1 failed | 4 skipped");
     });
 
     test("Jest", async () => {

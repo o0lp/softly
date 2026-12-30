@@ -330,6 +330,23 @@ export function record(
     own.throwIfFailed();
 }
 
+/** What a test runner knows about a test that ended. */
+export interface EndedTest {
+    /** Its file, groups and name, with ` > ` between them. */
+    readonly name: string;
+    readonly log: TestLog;
+    /** The bug report between its lines, or undefined for a test that passed. */
+    readonly report: string | undefined;
+}
+
+const endHooks = new Set<(test: EndedTest) => void>();
+
+/** Calls `hook` at the end of every test, for a tool that builds on Softly. Returns a function that stops it. */
+export function onTestEnd(hook: (test: EndedTest) => void): () => void {
+    endHooks.add(hook);
+    return () => void endHooks.delete(hook);
+}
+
 /** One test of a test runner. */
 export interface RunningTest {
     readonly log: TestLog;
@@ -350,8 +367,10 @@ export function startTest(name: string): RunningTest {
         end({ command, error }) {
             running.delete(log);
             const { failures } = log;
-            if (!failures.length && error === undefined) return undefined;
-            const report = reportsEnabled() ? log.publishReport({ test: name, command, error }) : undefined;
+            const hasFailed = failures.length > 0 || error !== undefined;
+            const report =
+                hasFailed && reportsEnabled() ? log.publishReport({ test: name, command, error }) : undefined;
+            for (const hook of endHooks) hook({ name, log, report });
             if (failures.length) throw new SoftlyError([...failures], report);
             return report;
         },

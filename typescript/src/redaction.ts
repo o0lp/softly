@@ -55,7 +55,9 @@ const RULES: readonly [RegExp, string][] = [
 const NESTED_KEY = new RegExp(
     String.raw`(?:(?<!\\)(\\*["'])(?:${KEYS})\1|(?<![\w-"'\\])(?:${KEYS}))(?:\s*:\s*|\s=>\s)` +
         // The name of a class or a size can come before the bracket, such as Map(1) or User.
-        String.raw`(?=(?:[\w$]+(?:\(\d+\))? )?[[{])`,
+        String.raw`(?=(?:[\w$]+(?:\(\d+\))? )?[[{])` +
+        // Fetchly has masked this one already.
+        String.raw`(?!\[REDACTED\])`,
     "gi",
 );
 const BRACKET_OR_QUOTE = /(?<!\\)(\\*)(["'`[\]{}])/g;
