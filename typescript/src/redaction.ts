@@ -18,6 +18,7 @@ const KEYS =
 // a backslash can get too much masked, never too little.
 const DOUBLE_QUOTED = String.raw`"(?:[^"\\]|\\+[^\\])*(?:"|\\*$)`;
 const TEXT = String.raw`(?:'(?:[^'\\]|\\+[^\\])*(?:'|\\*$)|${DOUBLE_QUOTED}|${"`"}(?:[^${"`"}\\]|\\+[^\\])*(?:${"`"}|\\*$))`;
+const HEADER = String.raw`(?:(?:set-)?cookie|(?:x-)?api-key)\s*:\s*`;
 const NUMBER = String.raw`-?[0-9][0-9.eE+-]*`;
 
 const RULES: readonly [RegExp, string][] = [
@@ -41,7 +42,16 @@ const RULES: readonly [RegExp, string][] = [
     // $.user.password: expected '...', actual '...', in the list of differences
     [new RegExp(String.raw`(\.(?:${KEYS})(?:[.\[][^\r\n]*?)?: expected )[^\r\n]+`, "gi"), `$1${MASK}`],
     [/(\b(?:proxy-)?authorization\s*[:=]\s*(?:basic|bearer|digest|negotiate)\s+)[^\r\n'"`]+/gi, `$1${MASK}`],
-    [/((?:(?<![\w-])|(?<=\\n))(?:(?:set-)?cookie|(?:x-)?api-key)\s*:\s*)[^\r\n]+/gi, `$1${MASK}`],
+    // In -H 'Cookie: ...' \ of a command, the quote and the backslash that end the line stay. Everything before them
+    // goes, because a value can have quotes too.
+    [
+        new RegExp(
+            String.raw`((["'])${HEADER})(?!\s)[^\r\n]*?(\2[ \t]*(?:\\[ \t]*)?(?![^\r\n]))` +
+                String.raw`|((?:(?<![\w-])|(?<=\\n))${HEADER})[^\r\n]+`,
+            "gi",
+        ),
+        `$1$4${MASK}$3`,
+    ],
     // https://user:password@host
     [/(?<=:\/\/)[^/\s:@]+:[^/\s@]+(?=@)/g, MASK],
     // JSON web tokens and the tokens of GitHub, wherever they are

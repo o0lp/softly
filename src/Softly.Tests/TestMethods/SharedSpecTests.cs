@@ -47,6 +47,15 @@ public sealed class SharedSpecTests
         {
             Assert.IsTrue(ReportOf(text).Contains(text, StringComparison.Ordinal), text);
         }
+
+        foreach (var item in document.RootElement.GetProperty("exact").EnumerateArray())
+        {
+            var log = new BaseLog(output: TextWriter.Null);
+            log.AddReportSection("Command", () => item.GetProperty("text").GetString()!);
+
+            var report = BugReport.Create(log);
+            Assert.Contains($"\n{item.GetProperty("result").GetString()!.ReplaceLineEndings("\n")}\n", report.ReplaceLineEndings("\n"));
+        }
     }
 
     [TestMethod]

@@ -4,6 +4,10 @@ All notable changes to Softly are documented here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Fixed
+
+- A command in a bug report, such as the `curl` command of Fetchly, can be pasted into a terminal when it has a cookie or an API key header. Masking took the closing quote and the backslash at the end of the line along with the value. The value is masked as before.
+
 ## [1.2.1] - 2026-12-30
 
 ### Security

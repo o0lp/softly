@@ -108,6 +108,19 @@ class SpecTest {
     }
 
     @TestFactory
+    Stream<DynamicTest> exactRedaction() {
+        Map<String, Object> cases = read("redaction");
+        return SpecTest.<List<Map<String, String>>>get(cases, "exact", List.of()).stream()
+                .map(item -> DynamicTest.dynamicTest("masked exactly: " + item.get("text"), () -> {
+                    var log = new TestLog();
+                    log.addReportSection("Command", () -> item.get("text"));
+                    var report = log.bugReport("", "", null).replace("\r\n", "\n");
+                    var result = item.get("result").replace("\r\n", "\n");
+                    assertTrue(report.contains("\n" + result + "\n"), report);
+                }));
+    }
+
+    @TestFactory
     Stream<DynamicTest> redaction() {
         Map<String, Object> cases = read("redaction");
         List<String> masked = get(cases, "masked", List.of());

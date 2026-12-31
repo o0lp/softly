@@ -32,7 +32,14 @@
     "$.user.password: expected \"a LEAK\", actual \"b\"",
     "$.name: expected 1, actual 2\n$.api-keys[1]: expected \"a\", actual \"LEAK\"",
     "[0].Token.value: expected 1, actual \"LEAK\"",
-    "$.credentials.first: name: expected \"LEAK\", actual \"LEAK\""
+    "$.credentials.first: name: expected \"LEAK\", actual \"LEAK\"",
+    "curl 'https://shop.test/' \\\n  -H 'Cookie: id=LEAK' \\\n  -H 'X-Trace: 7'",
+    "-H 'Cookie: a='\\'' LEAK' \\",
+    "-H 'Cookie: a='x' LEAK' \\\n-H 'X-Trace: 7'",
+    "-H \"X-Api-Key: a\" LEAK\" \\",
+    "-H 'Cookie: a' \\ LEAK",
+    "-H 'Cookie: a=\"x\"' -H 'X-Api-Key: LEAK' \\",
+    "-H 'X-Api-Key: LEAK\" \\"
   ],
   "readable": [
     "bearer authentication is required",
@@ -42,5 +49,31 @@
     "passwordless=true",
     "$.name: expected \"Ann\", actual \"Bob\"",
     "> Authorization: [REDACTED]"
+  ],
+  "exact": [
+    {
+      "text": "curl 'https://shop.test/' \\\n  -H 'Cookie: id=LEAK; b=\"LEAK\"' \\\n  -H 'X-Trace: 7'",
+      "result": "curl 'https://shop.test/' \\\n  -H 'Cookie: ***' \\\n  -H 'X-Trace: 7'"
+    },
+    {
+      "text": "-H 'x-api-key: LEAK' \\\n  --data-raw '{\"id\":1}'",
+      "result": "-H 'x-api-key: ***' \\\n  --data-raw '{\"id\":1}'"
+    },
+    {
+      "text": "-H 'Cookie: [REDACTED]' \\\r\n  -H 'X-Api-Key: [REDACTED]'",
+      "result": "-H 'Cookie: ***' \\\r\n  -H 'X-Api-Key: ***'"
+    },
+    {
+      "text": "-H 'Set-Cookie: a='\\''LEAK'\\''' \\\n  -H 'X-Trace: 7'",
+      "result": "-H 'Set-Cookie: ***' \\\n  -H 'X-Trace: 7'"
+    },
+    {
+      "text": "-H \"api-key: LEAK\" \\\n  -H 'X-Trace: 7'",
+      "result": "-H \"api-key: ***\" \\\n  -H 'X-Trace: 7'"
+    },
+    {
+      "text": "< Set-Cookie: id='LEAK'\n< Location: /a",
+      "result": "< Set-Cookie: ***\n< Location: /a"
+    }
   ]
 }

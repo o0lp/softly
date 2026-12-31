@@ -6,7 +6,7 @@ Softly exists for more than one language. The files here are the same for all of
 |---|---|---|
 | [`checks.json`](checks.json) | Every check of the C# package, and what each other language has: its name there (`names`), checks that only that language has (`own`), what to use in its place (`instead`), or that it is still to do (`notYet`). | C#: every fluent check is listed. Others: every C# check has exactly one answer, and every name exists. |
 | [`assertions.json`](assertions.json) | Values that must pass or fail a check. | Every language runs all cases of the checks that it has. |
-| [`redaction.json`](redaction.json) | Texts with a secret that must be masked, and texts that must stay readable. | Every language |
+| [`redaction.json`](redaction.json) | Texts with a secret that must be masked, texts that must stay readable, and what must be left of a text to the letter (`exact`), such as a command that people paste into a terminal. | Every language |
 | [`differences.json`](differences.json) | The list of what differs between two objects, to the letter. It has numbers only, because each language writes a text in its own way. A member that is missing is `<missing>`, and `null` in C#. | Every language |
 | [`reports.json`](reports.json) | The bug report of a failed test, to the letter. `{date}`, `{place}` and `{system}` stand for the parts that differ. | Every language |
 

@@ -21,6 +21,7 @@ final class Redaction {
     // Any number of backslashes before a quote keeps the text going. Too much can get masked, never too little.
     private static final String DOUBLE_QUOTED = "\"(?:[^\"\\\\]++|\\\\++[^\\\\])*+(?:\"|\\\\*+\\z)";
     private static final String TEXT = "(?:'(?:[^'\\\\]++|\\\\++[^\\\\])*+(?:'|\\\\*+\\z)|" + DOUBLE_QUOTED + ")";
+    private static final String HEADER = "(?:(?:set-)?cookie|(?:x-)?api-key)\\s*:\\s*";
     private static final String NUMBER = "-?[0-9][0-9.eE+-]*+";
 
     private record Rule(Pattern pattern, String mask) {
@@ -51,7 +52,12 @@ final class Redaction {
             Rule.of(
                     "(\\b(?:proxy-)?authorization\\s*[:=]\\s*(?:basic|bearer|digest|negotiate)\\s+)[^\\r\\n'\"`]+",
                     "$1" + MASK),
-            Rule.of("((?:(?<![\\w-])|(?<=\\\\n))(?:(?:set-)?cookie|(?:x-)?api-key)\\s*:\\s*)[^\\r\\n]+", "$1" + MASK),
+            // In -H 'Cookie: ...' \ of a command, the quote and the backslash that end the line stay. Everything before
+            // them goes, because a value can have quotes too.
+            Rule.of(
+                    "(([\"'])" + HEADER + ")(?!\\s)[^\\r\\n]*?(\\2[ \\t]*(?:\\\\[ \\t]*)?(?![^\\r\\n]))"
+                            + "|((?:(?<![\\w-])|(?<=\\\\n))" + HEADER + ")[^\\r\\n]+",
+                    "$1$4" + MASK + "$3"),
             // https://user:password@host
             Rule.of("(?<=://)[^/\\s:@]+:[^/\\s@]+(?=@)", MASK),
             // JSON web tokens and the tokens of GitHub, wherever they are

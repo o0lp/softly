@@ -23,6 +23,7 @@ _KEYS = (
 # ends with a backslash can get too much masked, never too little. Possessive, so it can't get slow.
 _DOUBLE_QUOTED = r'"(?:[^"\\]|\\++.)*+(?:"|\Z)'
 _STRING = rf"""[bB]?(?:'(?:[^'\\]|\\++.)*+(?:'|\Z)|{_DOUBLE_QUOTED})"""
+_HEADER = r"(?:(?:set-)?cookie|(?:x-)?api-key)\s*:\s*"
 _NUMBER = r"-?[0-9][0-9.eE+-]*"
 _FLAGS = re.IGNORECASE | re.ASCII | re.DOTALL
 
@@ -56,12 +57,15 @@ _RULES: tuple[tuple[re.Pattern[str], str], ...] = (
         ),
         rf"\1{MASK}",
     ),
+    # In -H 'Cookie: ...' \ of a command, the quote and the backslash that end the line stay. Everything
+    # before them goes, because a value can have quotes too.
     (
         re.compile(
-            r"((?:(?<![\w-])|(?<=\\n))(?:(?:set-)?cookie|(?:x-)?api-key)\s*:\s*)[^\r\n]+",
-            _FLAGS | re.MULTILINE,
+            rf"(([\"']){_HEADER})(?!\s)[^\r\n]*?(\2[ \t]*(?:\\[ \t]*)?(?![^\r\n]))"
+            rf"|((?:(?<![\w-])|(?<=\\n)){_HEADER})[^\r\n]+",
+            _FLAGS,
         ),
-        rf"\1{MASK}",
+        rf"\1\4{MASK}\3",
     ),
     # https://user:password@host
     (re.compile(r"(?<=://)[^/\s:@]+:[^/\s@]+(?=@)", _FLAGS), MASK),

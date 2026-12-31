@@ -56,6 +56,14 @@ def test_text_stays_readable(text):
     assert text in report_of(text)
 
 
+@pytest.mark.parametrize("case", SECRETS["exact"], ids=lambda case: case["text"])
+def test_text_is_masked_exactly(case):
+    log = softly.TestLog()
+    log.add_report_section("Command", lambda: case["text"])
+    report = log.bug_report()
+    assert "\n" + case["result"].replace("\r\n", "\n") + "\n" in report.replace("\r\n", "\n")
+
+
 def test_every_check_of_csharp_has_an_answer():
     python = CHECKS["python"]
     answers = [*python["names"], *python["instead"], *python["notYet"]]
