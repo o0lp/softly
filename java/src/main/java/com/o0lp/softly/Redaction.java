@@ -14,14 +14,14 @@ final class Redaction {
 
     private static final String NAMES =
             "password|passwd|pwd|pw|client[_-]?secret|secret|token|access[_-]?token|refresh[_-]?token"
-                    + "|id[_-]?token|(?:x-)?api[_-]?key";
+                    + "|id[_-]?token|(?:x-)?api[_-]?key|x-auth-token";
     // The names of properties say more, so there it is enough that they end like this.
     private static final String KEYS = "[\\w-]*(?:password|passwd|pwd|secret|token|api[_-]?key)s?|credentials?|pw"
             + "|(?:set-)?cookies?|(?:proxy-)?authorization";
     // Any number of backslashes before a quote keeps the text going. Too much can get masked, never too little.
     private static final String DOUBLE_QUOTED = "\"(?:[^\"\\\\]++|\\\\++[^\\\\])*+(?:\"|\\\\*+\\z)";
     private static final String TEXT = "(?:'(?:[^'\\\\]++|\\\\++[^\\\\])*+(?:'|\\\\*+\\z)|" + DOUBLE_QUOTED + ")";
-    private static final String HEADER = "(?:(?:set-)?cookie|(?:x-)?api-key)\\s*:\\s*";
+    private static final String HEADER = "(?:(?:set-)?cookie|(?:x-)?api-key|x-auth-token)\\s*:\\s*";
     private static final String NUMBER = "-?[0-9][0-9.eE+-]*+";
 
     private record Rule(Pattern pattern, String mask) {
@@ -50,7 +50,8 @@ final class Redaction {
             // $.user.password: expected "...", actual "...", in the list of differences
             Rule.of("(\\.(?:" + KEYS + ")(?:[.\\[][^\\r\\n]*?)?: expected )[^\\r\\n]++", "$1" + MASK),
             Rule.of(
-                    "(\\b(?:proxy-)?authorization\\s*[:=]\\s*(?:basic|bearer|digest|negotiate)\\s+)[^\\r\\n'\"`]+",
+                    "(\\b(?:proxy-)?authorization\\s*[:=]\\s*(?:basic|bearer|digest|negotiate"
+                            + "|token|api[-_]?key)\\s+)[^\\r\\n'\"`]+",
                     "$1" + MASK),
             // In -H 'Cookie: ...' \ of a command, the quote and the backslash that end the line stay. Everything before
             // them goes, because a value can have quotes too.

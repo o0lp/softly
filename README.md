@@ -259,7 +259,7 @@ Assertions.Verify(42, options: new AssertionOptions { LogPassingAssertions = fal
 
 ## Protecting sensitive data in logs
 
-Logs are designed to be pasted into bug reports, so Softly masks the values of names such as `password`, `secret`, `token`, `accessToken`, `client_secret` and `api_key` in URL query strings, connection strings and JSON, the credentials in `Authorization` and cookie headers and in URLs, bearer tokens, JSON web tokens and GitHub tokens, by default. Add your own rules or cap output size with `AssertionOptions`:
+Logs are designed to be pasted into bug reports, so Softly masks the values of names such as `password`, `secret`, `token`, `accessToken`, `client_secret`, `api_key` and `x-auth-token` in URL query strings, connection strings and JSON, the credentials in `Authorization` headers using `Basic`, `Bearer`, `Digest`, `Negotiate`, `Token` or `ApiKey`, cookie headers and URLs, bearer tokens, JSON web tokens and GitHub tokens, by default. Add your own rules or cap output size with `AssertionOptions`:
 
 ```csharp
 new AssertionOptions

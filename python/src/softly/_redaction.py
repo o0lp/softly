@@ -12,7 +12,7 @@ MASK = "***"
 
 _NAMES = (
     r"password|passwd|pwd|pw|client[_-]?secret|secret|token|access[_-]?token|refresh[_-]?token"
-    r"|id[_-]?token|(?:x-)?api[_-]?key"
+    r"|id[_-]?token|(?:x-)?api[_-]?key|x-auth-token"
 )
 # The names of properties say more, so there it is enough that they end like this.
 _KEYS = (
@@ -23,7 +23,7 @@ _KEYS = (
 # ends with a backslash can get too much masked, never too little. Possessive, so it can't get slow.
 _DOUBLE_QUOTED = r'"(?:[^"\\]|\\++.)*+(?:"|\Z)'
 _STRING = rf"""[bB]?(?:'(?:[^'\\]|\\++.)*+(?:'|\Z)|{_DOUBLE_QUOTED})"""
-_HEADER = r"(?:(?:set-)?cookie|(?:x-)?api-key)\s*:\s*"
+_HEADER = r"(?:(?:set-)?cookie|(?:x-)?api-key|x-auth-token)\s*:\s*"
 _NUMBER = r"-?[0-9][0-9.eE+-]*"
 _FLAGS = re.IGNORECASE | re.ASCII | re.DOTALL
 
@@ -53,7 +53,8 @@ _RULES: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(rf"(\.(?:{_KEYS})(?:[.\[][^\r\n]*?)?: expected )[^\r\n]+", _FLAGS), rf"\1{MASK}"),
     (
         re.compile(
-            r"(\b(?:proxy-)?authorization\s*[:=]\s*(?:basic|bearer|digest|negotiate)\s+)[^\r\n'\"]+", _FLAGS
+            r"(\b(?:proxy-)?authorization\s*[:=]\s*(?:basic|bearer|digest|negotiate|token|api[-_]?key)\s+)[^\r\n'\"]+",
+            _FLAGS,
         ),
         rf"\1{MASK}",
     ),

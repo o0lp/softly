@@ -6,6 +6,9 @@
     "{\"Authorization\":\"Basic LEAK\"}",
     "{\"body\":\"{\\\"password\\\":\\\"LEAK\\\"}\"}",
     "Authorization: Basic LEAK==",
+    "Authorization: Token LEAK",
+    "Authorization: ApiKey LEAK",
+    "X-Auth-Token: LEAK",
     "sent Bearer LEAKabc.123.xyz",
     "Server=db; Password=LEAK;",
     "password=LEAK&user=a",
@@ -43,6 +46,7 @@
   ],
   "readable": [
     "bearer authentication is required",
+    "Token authentication is enabled",
     "The password is too short",
     "{\"token\":null,\"token_required\":true,\"secretary\":\"Ann\"}",
     "https://example.test/items?page=1&sort=name",
