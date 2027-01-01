@@ -293,9 +293,47 @@ def test_a_broken_callback_masks_and_never_stops_the_test(options):
 
 @pytest.mark.parametrize(
     "text",
-    ['"password":"' + "\\" * 50_000, "'password': '" + 'a\\"' * 25_000, "password" * 9_000, "\n<" * 50_000],
+    [
+        '"password":"' + "\\" * 50_000,
+        "'password': '" + 'a\\"' * 25_000,
+        "password" * 9_000,
+        "\n<" * 50_000,
+        "token=a." * 10_000,
+    ],
 )
 def test_masking_a_long_text_is_fast(text):
     start = time.perf_counter()
     mask_secrets(text)
     assert time.perf_counter() - start < 1
+
+
+@dataclass
+class _Session:
+    user: str
+    passwords: list
+    cookies: dict
+    token: tuple
+
+
+class _Wrapped:
+    def __init__(self, value):
+        self.value = value
+
+    def __repr__(self):
+        return f"{type(self).__name__}({self.value!r})"
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        _Session("ann", ["LEAK"], {}, ()),
+        _Session("ann", [], {"sid": "LEAK"}, ()),
+        _Session("ann", [], {}, ("LEAK",)),
+        {"token": _Wrapped("LEAK")},
+        {"credentials": {"pin": _Wrapped("LEAK")}},
+    ],
+)
+def test_masks_lists_and_wrappers_as_python_prints_them(value):
+    masked = mask_secrets(repr(value))
+    assert "LEAK" not in masked
+    assert "***" in masked

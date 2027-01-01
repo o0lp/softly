@@ -82,8 +82,13 @@ _RULES: tuple[tuple[re.Pattern[str], str], ...] = (
 )
 
 
-# The name of a list or an object, also in JSON inside a text, where each quote has backslashes.
-_NESTED_KEY = re.compile(rf"(?<!\\)(?P<quote>\\*+[\"'])(?:{_KEYS})(?P=quote)\s*[:=]\s*(?=[\[{{(])", _FLAGS)
+# The name of a list or an object, also in JSON inside a text, where each quote has backslashes. Dataclasses
+# write the name without quotes, and a value such as UUID('...') has the name of its class before the bracket.
+_NESTED_KEY = re.compile(
+    rf"(?:(?<!\\)(?P<quote>\\*+[\"'])(?:{_KEYS})(?P=quote)\s*[:=]\s*|(?<![\w\-\"'\\])(?:{_KEYS})=)"
+    r"(?=(?:[\w.]++)?[\[{(])",
+    _FLAGS,
+)
 _BRACKET_OR_QUOTE = re.compile(r"(?<!\\)(\\*+)([\"'\[\]{}()])")
 
 
@@ -99,7 +104,7 @@ def _mask_nested(text: str) -> str:
     parts = []
     position = 0
     while key := _NESTED_KEY.search(text, position):
-        quote = key["quote"]
+        quote = key["quote"] or "'"
         parts += [text[position : key.end()], quote, MASK, quote]
         position = _end_of_nested(text, key.end(), len(quote) - 1)
     return "".join([*parts, text[position:]])
