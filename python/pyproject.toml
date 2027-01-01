@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "softly"
-version = "0.1.0"
+version = "0.1.1"
 description = "Soft assertions for Python tests: one run reports every failure, in a report you can paste."
 readme = "README.md"
 requires-python = ">=3.11"

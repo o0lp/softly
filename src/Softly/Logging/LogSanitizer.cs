@@ -2,7 +2,7 @@ namespace Softly.Logging;
 
 internal static class LogSanitizer
 {
-    private const string SensitiveNames = "password|passwd|pwd|pw|client[_-]?secret|secret|token|access[_-]?token|refresh[_-]?token|id[_-]?token|(?:x-)?api[_-]?key";
+    private const string SensitiveNames = "password|passwd|pwd|pw|client[_-]?secret|secret|token|access[_-]?token|refresh[_-]?token|id[_-]?token|(?:x-)?api[_-]?key|x-auth-token";
     private const string JsonNames = "[\\w-]*(?:password|passwd|pwd|secret|token|api[_-]?key)s?|credentials?|(?:set-)?cookies?|pw|(?:proxy-)?authorization";
 
     // A list or an object, up to the bracket that closes it. When that is missing, because the text was cut, up to the end.
@@ -16,11 +16,11 @@ internal static class LogSanitizer
     // JSON that is itself inside a JSON string, such as a serialized request body.
     private static readonly Regex EscapedJsonProperties = new($"(\\\\\"(?:{JsonNames})\\\\\"\\s*:\\s*\\\\\")[^\"\\\\]*", Flags, Timeout);
     private static readonly Regex EscapedNestedJson = new($"(\\\\\"(?:{JsonNames})\\\\\"\\s*:\\s*)(?:\\[[^\\]]*\\]?|\\{{[^}}]*\\}}?)", Flags, Timeout);
-    private static readonly Regex AuthorizationHeaders = new("(\\b(?:proxy-)?authorization\\s*[:=]\\s*(?:basic|bearer|digest|negotiate)\\s+)[^\\r\\n'\"]+", Flags, Timeout);
+    private static readonly Regex AuthorizationHeaders = new("(\\b(?:proxy-)?authorization\\s*[:=]\\s*(?:basic|bearer|digest|negotiate|token|api[-_]?key)\\s+)[^\\r\\n'\"]+", Flags, Timeout);
 
     // Anywhere in a line, because a value is often written after a label such as "Actual:". In -H 'Cookie: ...' \ of a
     // command, the quote and the backslash that end the line stay. Everything before them goes, because a value can have quotes too.
-    private const string HeaderNames = "(?:(?:set-)?cookie|(?:x-)?api-key)\\s*:\\s*";
+    private const string HeaderNames = "(?:(?:set-)?cookie|(?:x-)?api-key|x-auth-token)\\s*:\\s*";
     private static readonly Regex HeaderLines = new($"(([\"']){HeaderNames})(?!\\s)[^\\r\\n]*?(\\2[ \\t]*(?:\\\\[ \\t]*)?(?![^\\r\\n]))|((?<![\\w-]){HeaderNames})[^\\r\\n]+", Flags, Timeout);
     private static readonly Regex UrlCredentials = new("(?<=://)[^/\\s:@]+:[^/\\s@]+(?=@)", Flags, Timeout);
 

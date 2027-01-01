@@ -9,7 +9,7 @@ export const MASK = "***";
 
 const NAMES =
     String.raw`password|passwd|pwd|pw|client[_-]?secret|secret|token|access[_-]?token|refresh[_-]?token` +
-    String.raw`|id[_-]?token|(?:x-)?api[_-]?key`;
+    String.raw`|id[_-]?token|(?:x-)?api[_-]?key|x-auth-token`;
 // The names of properties say more, so there it is enough that they end like this.
 const KEYS =
     String.raw`[\w-]*(?:password|passwd|pwd|secret|token|api[_-]?key)s?|credentials?|pw` +
@@ -18,7 +18,7 @@ const KEYS =
 // a backslash can get too much masked, never too little.
 const DOUBLE_QUOTED = String.raw`"(?:[^"\\]|\\+[^\\])*(?:"|\\*$)`;
 const TEXT = String.raw`(?:'(?:[^'\\]|\\+[^\\])*(?:'|\\*$)|${DOUBLE_QUOTED}|${"`"}(?:[^${"`"}\\]|\\+[^\\])*(?:${"`"}|\\*$))`;
-const HEADER = String.raw`(?:(?:set-)?cookie|(?:x-)?api-key)\s*:\s*`;
+const HEADER = String.raw`(?:(?:set-)?cookie|(?:x-)?api-key|x-auth-token)\s*:\s*`;
 const NUMBER = String.raw`-?[0-9][0-9.eE+-]*`;
 
 const RULES: readonly [RegExp, string][] = [
@@ -41,7 +41,10 @@ const RULES: readonly [RegExp, string][] = [
     [new RegExp(String.raw`((?<![\w-])(?:${KEYS})=)(?:${TEXT}|${NUMBER})`, "gi"), `$1'${MASK}'`],
     // $.user.password: expected '...', actual '...', in the list of differences
     [new RegExp(String.raw`(\.(?:${KEYS})(?:[.\[][^\r\n]*?)?: expected )[^\r\n]+`, "gi"), `$1${MASK}`],
-    [/(\b(?:proxy-)?authorization\s*[:=]\s*(?:basic|bearer|digest|negotiate)\s+)[^\r\n'"`]+/gi, `$1${MASK}`],
+    [
+        /(\b(?:proxy-)?authorization\s*[:=]\s*(?:basic|bearer|digest|negotiate|token|api[-_]?key)\s+)[^\r\n'"`]+/gi,
+        `$1${MASK}`,
+    ],
     // In -H 'Cookie: ...' \ of a command, the quote and the backslash that end the line stay. Everything before them
     // goes, because a value can have quotes too.
     [

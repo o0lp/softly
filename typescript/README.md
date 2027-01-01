@@ -152,7 +152,7 @@ Await it when the function is asynchronous.
 
 ## Secrets
 
-Values of names such as `password`, `token`, `apiKey` and `clientSecret` are masked in the report, in JSON, addresses, objects and maps. So are `Authorization` and cookie headers, bearer tokens, JSON web tokens, tokens of GitHub, and passwords in addresses. This is a safety net and does not know your own formats. Add those in a setup file:
+Values of names such as `password`, `token`, `apiKey`, `clientSecret` and `x-auth-token` are masked in the report, in JSON, addresses, objects and maps. So are credentials in `Authorization` headers using `Basic`, `Bearer`, `Digest`, `Negotiate`, `Token` or `ApiKey`, cookie headers, bearer tokens, JSON web tokens, tokens of GitHub, and passwords in addresses. This is a safety net and does not know your own formats. Add those in a setup file:
 
 ```ts
 import { configure } from "@o0lp/softly";

@@ -4,7 +4,7 @@
 
   <groupId>com.o0lp</groupId>
   <artifactId>softly</artifactId>
-  <version>0.1.0</version>
+  <version>0.1.1</version>
   <name>Softly</name>
   <description>Check everything in a test before it fails, and get a bug report that is ready to paste.</description>
   <url>https://softly.o0lp.com</url>

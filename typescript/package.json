@@ -1,6 +1,6 @@
 {
   "name": "@o0lp/softly",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Soft assertions for Vitest, Jest, Playwright and node:test. A test records every failure, and ends in a finished bug report.",
   "keywords": [
     "soft assertions",
