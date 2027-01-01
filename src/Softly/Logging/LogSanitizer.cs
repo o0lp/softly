@@ -18,8 +18,10 @@ internal static class LogSanitizer
     private static readonly Regex EscapedNestedJson = new($"(\\\\\"(?:{JsonNames})\\\\\"\\s*:\\s*)(?:\\[[^\\]]*\\]?|\\{{[^}}]*\\}}?)", Flags, Timeout);
     private static readonly Regex AuthorizationHeaders = new("(\\b(?:proxy-)?authorization\\s*[:=]\\s*(?:basic|bearer|digest|negotiate)\\s+)[^\\r\\n'\"]+", Flags, Timeout);
 
-    // Anywhere in a line, because a value is often written after a label such as "Actual:".
-    private static readonly Regex HeaderLines = new("(?<![\\w-])((?:(?:set-)?cookie|(?:x-)?api-key)\\s*:\\s*)[^\\r\\n]+", Flags, Timeout);
+    // Anywhere in a line, because a value is often written after a label such as "Actual:". In -H 'Cookie: ...' \ of a
+    // command, the quote and the backslash that end the line stay. Everything before them goes, because a value can have quotes too.
+    private const string HeaderNames = "(?:(?:set-)?cookie|(?:x-)?api-key)\\s*:\\s*";
+    private static readonly Regex HeaderLines = new($"(([\"']){HeaderNames})(?!\\s)[^\\r\\n]*?(\\2[ \\t]*(?:\\\\[ \\t]*)?(?![^\\r\\n]))|((?<![\\w-]){HeaderNames})[^\\r\\n]+", Flags, Timeout);
     private static readonly Regex UrlCredentials = new("(?<=://)[^/\\s:@]+:[^/\\s@]+(?=@)", Flags, Timeout);
 
     // A line below "Differences:", such as $.user.password: expected "a", actual "b".
@@ -51,7 +53,7 @@ internal static class LogSanitizer
                 text = EscapedNestedJson.Replace(text, $"$1\\\"{Mask}\\\"");
                 text = AuthorizationHeaders.Replace(text, $"$1{Mask}");
                 text = BearerTokens.Replace(text, $"$1{Mask}");
-                text = HeaderLines.Replace(text, $"$1{Mask}");
+                text = HeaderLines.Replace(text, $"$1$4{Mask}$3");
                 text = UrlCredentials.Replace(text, Mask);
                 text = KnownTokens.Replace(text, Mask);
             } catch (RegexMatchTimeoutException)

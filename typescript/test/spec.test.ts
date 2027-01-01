@@ -37,7 +37,7 @@ for (const { check, actual, args, pass } of read("assertions"))
         assert.deepEqual([log.passed.length, log.failures.length], pass ? [1, 0] : [0, 1]);
     });
 
-const { secret, masked, readable } = read("redaction");
+const { secret, masked, readable, exact } = read("redaction");
 for (const text of masked)
     test(`masked: ${text}`, () => {
         for (const value of [text, { text }, [text], new Map([["text", text]])]) {
@@ -50,6 +50,14 @@ for (const text of masked)
 for (const text of readable)
     test(`readable: ${text}`, () => {
         assert(failuresOf(() => verify(text).isEqualTo("something else")).message.includes(text));
+    });
+
+for (const { text, result } of exact)
+    test(`masked exactly: ${text}`, () => {
+        const log = new TestLog();
+        log.addReportSection("Command", () => text);
+        const report = log.bugReport().replaceAll("\r\n", "\n");
+        assert(report.includes(`\n${result.replaceAll("\r\n", "\n")}\n`), report);
     });
 
 for (const { name, actual, expected, ignore = [], differences } of read("differences"))
